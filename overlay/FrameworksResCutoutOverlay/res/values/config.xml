@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Display cutout (notch) shape from the stock BLUEFOX NX1 ROM
+     (T69_S39_BLUEFOX_NX1_B1USA_20260112 framework-res.apk), narrowed to
+     +-70px (140px wide): closer to the physical punch-hole so status bar
+     icons get more room on both sides, and the overflow dots sit right at /
+     inside the camera area.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Android 16 defaults this to false, which makes WindowManager report "no
+         navigation bar" and SystemUI then shows neither gesture navigation nor
+         the 3-button bar. Re-enable it so the fullscreen gesture / 3-button
+         navigation settings and UI are available. -->
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Path used by the framework to describe the built-in display cutout.
+         Copied verbatim from stock config_mainBuiltInDisplayCutout. -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,20 L -70,20 L -70,100 L 70,100 L 70,20 Z</string>
+</resources>

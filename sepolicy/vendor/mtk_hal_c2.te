@@ -1,0 +1,3 @@
+# The codec HAL also fails to log via logd; logging only, not functional.
+dontaudit mtk_hal_c2 logdr_socket:sock_file write;
+dontaudit mtk_hal_c2 logd:unix_stream_socket connectto;

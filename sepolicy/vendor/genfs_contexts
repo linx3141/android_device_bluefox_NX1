@@ -1,0 +1,37 @@
+# Audio
+genfscon sysfs /devices/platform/11004000.i2c/i2c-7/7-0058                                                                            u:object_r:vendor_sysfs_audio:s0
+
+# Battery info
+genfscon sysfs /devices/platform/11007000.i2c/i2c-0/0-0055/power_supply                                                               u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11007000.i2c/i2c-0/0-006a/power_supply                                                               u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-006b/power_supply                                                               u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11004000.i2c/i2c-7/7-000b/power_supply                                                               u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11004000.i2c/i2c-7/7-006a/power_supply                                                               u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11280000.i2c/i2c-10/10-0055/power_supply                                                             u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:mt6358-pmic/mt6358-gauge/power_supply                                  u:object_r:sysfs_batteryinfo:s0
+
+# Fingerprint
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/clk_enable                                                       u:object_r:vendor_sysfs_fingerprint:s0
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/compatible_all                                                   u:object_r:vendor_sysfs_fingerprint:s0
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/fpc_sys_ctl                                                      u:object_r:vendor_sysfs_fingerprint:s0
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/hw_reset                                                         u:object_r:vendor_sysfs_fingerprint:s0
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/irq                                                              u:object_r:vendor_sysfs_fingerprint:s0
+
+# Wakeup (https://lkml.org/lkml/2019/8/6/1275)
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:mt6358-pmic/mt6358-gauge/power_supply/mtk-gauge/wakeup                  u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:mt6358-pmic/mt6358-rtc/rtc/rtc0/alarmtimer.0.auto/wakeup                u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:mt6358-pmic/mt6358-rtc/wakeup                                           u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:mt6358-pmic/mt635x-auxadc/wakeup                                        u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/10238000.gce/wakeup                                                                                   u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11004000.i2c/i2c-7/7-000b/power_supply/primary_chg/wakeup                                             u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11004000.i2c/i2c-7/7-000b/wakeup                                                                      u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1100a000.spi0/spi_master/spi0/spi0.0/wakeup                                                           u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1100d000.i2c/i2c-6/6-004a/tcpc/type_c_port0/wakeup                                                    u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1100d000.i2c/i2c-6/6-004a/wakeup                                                                      u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1100f000.i2c/i2c-3/3-0029/wakeup                                                                      u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11012000.spi2/spi_master/spi2/spi2.0/omnivision_tcm.0/wakeup                                          u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/15020000.imgsys_config/wakeup                                                                         u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/18002000.consys/wakeup                                                                                u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery-manager/power_supply/battery/wakeup                                                           u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/charger/power_supply/mtk-mst-hvdiv-chg/wakeup                                                         u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/charger/power_supply/mtk-slv-hvdiv-chg/wakeup                                                         u:object_r:sysfs_wakeup:s0

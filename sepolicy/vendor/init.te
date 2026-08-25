@@ -1,0 +1,14 @@
+# MTK init services tune debugfs and create sockets at boot.
+# debugfs writes are blocked by platform neverallow; only silence them.
+dontaudit init debugfs_mmc:file setattr;
+dontaudit init debugfs_bootreceiver_tracing:dir write;
+allow init socket_device:sock_file create;
+
+# Boot debug helper (debug_metadata.sh) runs from init via exec_background
+# and writes diagnostics under /metadata/debug. Allow the metadata dir and
+# the logd/logdr sockets it needs for dmesg/logcat dumps.
+allow init metadata_file:dir create_dir_perms;
+allow init metadata_file:file create_file_perms;
+allow init logd_socket:unix_stream_socket { connectto read write };
+allow init logdr_socket:unix_stream_socket { connectto read write };
+allow init logdw_socket:unix_stream_socket { connectto write };

@@ -1,0 +1,4 @@
+# cameraserver attempts to read vendor properties directly through the
+# property file. vendor_default_prop is a vendor-internal property on this
+# device (neverallow blocks coredomain reads), so only suppress the noise.
+dontaudit cameraserver vendor_default_prop:file { getattr open read map };

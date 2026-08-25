@@ -1,0 +1,8 @@
+# RPMB block device access for the TEE daemon (DRM/keymaster).
+# The kernel exposes /dev/mmcblk0rpmb with the platform rpmb_device label,
+# which the MediaTek tee domain needs to open and ioctl.
+allow tee rpmb_device:chr_file rw_file_perms;
+allow tee rpmb_device:blk_file rw_file_perms;
+# Android restricts ioctl to an allowlist; teed uses ioctl 0xd (BLKROSET)
+# on the RPMB device.
+allowxperm tee rpmb_device:chr_file ioctl { 0xd };

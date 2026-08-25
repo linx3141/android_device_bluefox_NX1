@@ -1,0 +1,2 @@
+# Self key write during module load; noise only.
+dontaudit init_insmod_sh init_insmod_sh:key write;

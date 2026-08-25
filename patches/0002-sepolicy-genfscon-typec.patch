@@ -1,0 +1,14 @@
+--- a/sepolicy_vndr/base/vendor/genfs_contexts	2026-08-22 18:29:46.278144562 +0800
++++ b/sepolicy_vndr/base/vendor/genfs_contexts	2026-08-22 18:29:46.285978952 +0800
+@@ -238,7 +238,10 @@
+ genfscon sysfs /devices/platform/soc/1000d000.pwrap/1000d000.pwrap:main_pmic/mt6397-rtc/rtc                         u:object_r:sysfs_rtc:s0
+ genfscon sysfs /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-rtc/rtc                           u:object_r:sysfs_rtc:s0
+ genfscon sysfs /devices/platform/10026000.pwrap/10026000.pwrap:mt6359p/mt6359p-rtc/rtc                              u:object_r:sysfs_rtc:s0
+-genfscon sysfs /class/typec                                                                                         u:object_r:sysfs_usb_nonplat:s0
++# The Android 16 platform sepolicy already labels /sys/class/typec as
++# sysfs_typec; a duplicate vendor rule breaks precompiled_sepolicy
++# compilation. The device is permissive, and USB HAL rules still apply to
++# sysfs_typec.
+ genfscon sysfs /devices/platform/mt_usb/musb-hdrc/dual_role_usb                                                     u:object_r:sysfs_usb_nonplat:s0
+ genfscon sysfs /devices/platform/mt_usb/musb-hdrc/cmode                                                             u:object_r:sysfs_usb_nonplat:s0
+ genfscon sysfs /devices/platform/soc/mt_usb/musb-hdrc/cmode                                                         u:object_r:sysfs_usb_nonplat:s0

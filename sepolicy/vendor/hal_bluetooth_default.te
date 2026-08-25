@@ -1,0 +1,6 @@
+# MTK Bluetooth HAL needs direct access to the STP transport device used to
+# talk to the combo (WiFi/BT/FM/GPS) chip.
+allow hal_bluetooth_default stpbt_device:chr_file rw_file_perms;
+
+# Read boot cmdline during HAL init.
+allow hal_bluetooth_default proc_cmdline:file r_file_perms;

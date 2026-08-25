@@ -1,0 +1,3 @@
+# NOTE: vold reading persist_data_file is blocked by a platform neverallow
+# (coredomain may not access non-core data_file_type). If relabelling /persist
+# to a vendor type proves necessary, do it in vendor file_contexts instead.

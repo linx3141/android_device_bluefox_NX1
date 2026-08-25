@@ -1,0 +1,48 @@
+####################################
+# Bluetooth
+bluetooth.device.class_of_device=90,1,16
+bluetooth.device_id.vendor_id=0x0046
+bluetooth.hardware.power.operating_voltage_mv=3300
+bluetooth.profile.a2dp.source.enabled=true
+bluetooth.profile.asha.central.enabled=true
+bluetooth.profile.avrcp.target.enabled=true
+bluetooth.profile.bap.broadcast.assist.enabled=true
+bluetooth.profile.bap.unicast.client.enabled=true
+bluetooth.profile.bas.client.enabled=true
+bluetooth.profile.ccp.server.enabled=true
+bluetooth.profile.csip.set_coordinator.enabled=true
+bluetooth.profile.gatt.enabled=true
+bluetooth.profile.hap.client.enabled=true
+bluetooth.profile.hfp.ag.enabled=true
+bluetooth.profile.hid.device.enabled=true
+bluetooth.profile.hid.host.enabled=true
+bluetooth.profile.map.server.enabled=true
+bluetooth.profile.mcp.server.enabled=true
+bluetooth.profile.opp.enabled=true
+bluetooth.profile.pan.nap.enabled=true
+bluetooth.profile.pan.panu.enabled=true
+bluetooth.profile.pbap.server.enabled=true
+bluetooth.profile.sap.server.enabled=true
+bluetooth.profile.vcp.controller.enabled=true
+# FM Radio
+ro.fm.band=1
+ro.fm.chip=0x6631
+ro.fm.fake_chan_0=921 -205
+ro.fm.fake_chan_1=960 -152
+ro.fm.fake_chan_2=1040 -152
+ro.fm.fake_chan_3=1075 -205
+ro.fm.fake_chans=4
+ro.fm.high_band=1080
+ro.fm.low_band=875
+ro.fm.max_scan_num=40
+ro.fm.noise_floor_detect=true
+ro.fm.rssi_th_l2=-102
+ro.fm.scan_sort=0
+ro.fm.seek_lev=4
+ro.fm.seek_space=1
+ro.fm.short_ana_sup=1
+# FSCK
+persist.fsck.disable_linear_lookup=on
+# RKPD
+remote_provisioning.hostname=remoteprovisioning.googleapis.com
+####################################

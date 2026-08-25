@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Larger left/right padding so the status bar contents are not flush
+         against the screen edges (was 4dp). -->
+    <dimen name="status_bar_padding_start">12dp</dimen>
+    <dimen name="status_bar_padding_end">12dp</dimen>
+
+    <!-- Do not reserve space for the privacy dot when it is not shown; the dot
+         occupies its own slot in the status bar when it actually appears. -->
+    <dimen name="ongoing_appops_dot_min_padding">0dp</dimen>
+</resources>

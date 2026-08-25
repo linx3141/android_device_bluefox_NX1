@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Keep the default (cutout-less) height at the platform value. -->
+    <dimen name="status_bar_height_default">28dp</dimen>
+
+    <!-- Portrait status bar height must include the water-drop cutout
+         (top inset 100px on this 540x1168 @ 240dpi panel). The platform
+         SystemBarUtils returns max(cutout, 28dp) = 100px, so app code and
+         the expanded QS header that read this dimen directly now get the
+         same height as the normal status bar instead of 42px. -->
+    <dimen name="status_bar_height_portrait">100px</dimen>
+
+    <!-- In landscape the cutout is on the side, so keep the plain height. -->
+    <dimen name="status_bar_height_landscape">28dp</dimen>
+</resources>

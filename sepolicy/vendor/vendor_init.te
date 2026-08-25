@@ -1,0 +1,11 @@
+set_prop(vendor_init, vendor_fingerprint_prop)
+
+# vendor_init repeatedly tries to set ro.telephony.sim.count, which is a
+# default_prop and may only be set by init (platform neverallow). The
+# telephony framework sets this property itself, so just silence the noise.
+dontaudit vendor_init default_prop:property_service set;
+
+# MTK vendor init tunes debugfs (sched migration cost) and enables tracing;
+# platform neverallow forbids granting this, so only silence the noise.
+dontaudit vendor_init debugfs:file write;
+dontaudit vendor_init debugfs_tracing_instances:file create;

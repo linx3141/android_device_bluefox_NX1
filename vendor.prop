@@ -1,0 +1,46 @@
+####################################
+# Vendor API surface (match stock release; UiccController depends on it)
+ro.board.api_level=202404
+ro.product.first_api_level=35
+
+####################################
+# Camera
+persist.vendor.camera3.pipeline.bufnum.base.imgo=3
+persist.vendor.camera3.pipeline.bufnum.base.lcso=4
+persist.vendor.camera3.pipeline.bufnum.base.rrzo=3
+persist.vendor.camera3.pipeline.bufnum.base.rsso=4
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.fdyuv=5
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.imgo=6
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.lcso=7
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.rrzo=5
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.rsso=6
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.fdyuv=5
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.imgo=5
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.lcso=6
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.rrzo=5
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.rsso=5
+ro.vendor.camera.insensorzoom.support=0
+ro.vendor.camera.isp.support.colorspace=0
+ro.vendor.camera3.zsl.default=140
+ro.vendor.mtk_cam_security_support=1
+# Display
+ro.sf.lcd_density=240
+# Face unlock
+ro.vendor.faceunlock.support=1
+ro.vendor.faceunlock.tee=trustkernel
+# Infrared
+ro.hardware.consumerir=common
+# MediaTek
+ro.vendor.aee.convert64=0
+ro.vendor.have_aeev_feature=1
+ro.vendor.mediatek.platform=MT6768
+ro.vendor.mtk_f2fs_enable=1
+# TrustKernel
+ro.vendor.mtk_trustkernel_tee_support=1
+ro.vendor.trustkernel.attest_ids=1
+####################################
+
+# The 32-bit Mali driver crashes in zygote_preload_graphics during the
+# secondary (32-bit) zygote preload, wedging system_server at boot. Skip the
+# zygote-time GL/Vulkan driver preload; apps load the driver lazily instead.
+ro.zygote.disable_gl_preload=true

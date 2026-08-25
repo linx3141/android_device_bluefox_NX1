@@ -1,0 +1,2 @@
+# bip reads DNS property files; harmless when it fails, so only silence.
+dontaudit bip net_dns_prop:file r_file_perms;

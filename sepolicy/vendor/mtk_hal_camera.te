@@ -1,0 +1,7 @@
+# Camera HAL attempts to read platform properties directly through the
+# property file. default_prop is a system-owned property that vendor domains
+# may not be granted (platform neverallow), so only suppress the audit noise.
+dontaudit mtk_hal_camera default_prop:file { getattr open read map };
+
+# Camera HAL asks for the framework sensor service during initialization.
+allow mtk_hal_camera fwk_sensor_service:service_manager find;

@@ -1,0 +1,4 @@
+# Charger sysfs read access for the health HAL.
+# The charger "type" node under /sys/devices/platform/11004000.i2c/...
+# is labelled with the generic sysfs context on this device.
+allow hal_health_default sysfs:file r_file_perms;

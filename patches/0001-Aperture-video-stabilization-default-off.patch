@@ -1,0 +1,26 @@
+diff --git a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt b/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
+index 5cabc85..d125be1 100644
+--- a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
++++ b/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
+@@ -302,7 +302,7 @@ class PreferencesRepository(
+      */
+     val videoStabilization = primitivePreference(
+         key = "video_stabilization",
+-        defaultValue = true,
++        defaultValue = false,
+     ).asPreferenceHolder()
+ 
+     /**
+diff --git a/app/src/main/res/xml/root_preferences.xml b/app/src/main/res/xml/root_preferences.xml
+index e3f847b..3fa5464 100644
+--- a/app/src/main/res/xml/root_preferences.xml
++++ b/app/src/main/res/xml/root_preferences.xml
+@@ -100,7 +100,7 @@
+         app:title="@string/video_header">
+ 
+         <SwitchPreference
+-            app:defaultValue="true"
++            app:defaultValue="false"
+             app:iconSpaceReserved="false"
+             app:key="video_stabilization"
+             app:summary="@string/video_stabilization_summary"

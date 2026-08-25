@@ -1,0 +1,491 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NX1 maintainer <nx1@localhost>
+Date: Sat, 1 Jan 2000 00:00:00 +0000
+Subject: [PATCH] Re-enable /metadata/debug boot log collection
+
+Restores the boot-time diagnostics collector that writes boot state
+and dmesg snapshots to /metadata/debug at each init phase, so a
+failing boot can be inspected from recovery (mount metadata, pull
+/metadata/debug).
+
+Apply from the LineageOS source root with:
+  patch -p1 < device/bluefox/NX1/patches/0001-debug-metadata.patch
+
+It adds:
+  - device/bluefox/NX1/init/debug_metadata.{sh,rc} + module wiring
+  - system/core init/fs_mgr hooks (first-stage dumps, last_action,
+    mount_all logging, second-stage markers and heartbeat)
+
+---
+diff --git a/device/bluefox/NX1/init/debug_metadata.sh b/device/bluefox/NX1/init/debug_metadata.sh
+new file mode 100644
+--- /dev/null
++++ b/device/bluefox/NX1/init/debug_metadata.sh
+@@ -0,0 +1,98 @@
++#!/vendor/bin/sh
++#
++# NX1 boot debug helper: dump boot-time state to /metadata/debug so a
++# failing boot can be inspected from recovery (mount metadata, pull
++# /metadata/debug).
++#
++# Every step is also echoed to /dev/kmsg so the success/failure of this
++# helper is visible in the pstore console log even if /metadata is
++# unavailable.
++#
++# Usage:
++#   debug_metadata.sh <stage>      # dump dmesg/interrupts/dm/logcat
++#   debug_metadata.sh heartbeat    # append a liveness line every 5 s
++#
++stage="$1"
++dir=/metadata/debug
++
++kmsg() {
++    echo "debug_metadata: $*" > /dev/kmsg 2>/dev/null
++}
++
++kmsg "stage=${stage} start"
++
++if ! grep -q " /metadata " /proc/mounts 2>/dev/null; then
++    kmsg "/metadata not mounted, trying to mount"
++    mkdir -p /metadata 2>/dev/null
++    mount -t f2fs /dev/block/by-name/metadata /metadata 2>/dev/null
++    kmsg "mount attempt rc=$?"
++fi
++if ! grep -q " /metadata " /proc/mounts 2>/dev/null; then
++    kmsg "ERROR /metadata still not mounted"
++else
++    kmsg "/metadata is mounted"
++fi
++
++if ! mkdir -p "$dir" 2>/dev/null; then
++    kmsg "ERROR mkdir $dir failed"
++    exit 1
++fi
++kmsg "dir $dir ready"
++
++dump_stage() {
++    s="$1"
++    date '+%Y-%m-%d %H:%M:%S' > "$dir/timeline_${s}.txt" 2>/dev/null
++    kmsg "stage=${s} dumping dmesg"
++    dmesg > "$dir/dmesg_${s}.txt" 2>&1
++    kmsg "stage=${s} dmesg rc=$?"
++    cat /proc/interrupts > "$dir/interrupts_${s}.txt" 2>&1
++    kmsg "stage=${s} interrupts rc=$?"
++    dmsetup table > "$dir/dm_${s}.txt" 2>&1
++    kmsg "stage=${s} dmsetup rc=$?"
++    logcat -d -v threadtime > "$dir/logcat_${s}.txt" 2>/dev/null
++    kmsg "stage=${s} logcat rc=$?"
++    kmsg "stage=${s} done"
++}
++
++heartbeat() {
++    n=0
++    while [ "$n" -lt 600 ]; do
++        printf '%s boot_completed=%s zygote=%s bootanim=%s uptime=%s\n' \
++            "$(date '+%Y-%m-%d %H:%M:%S')" \
++            "$(getprop sys.boot_completed)" \
++            "$(getprop init.svc.zygote)" \
++            "$(getprop init.svc.bootanim)" \
++            "$(cut -d' ' -f1 /proc/uptime)" >> "$dir/heartbeat.log" 2>/dev/null
++
++        # If something requests a reboot, record it before it happens.
++        pc="$(getprop sys.powerctl)"
++        if [ -n "$pc" ]; then
++            printf '%s powerctl=%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$pc" \
++                >> "$dir/powerctl.log" 2>/dev/null
++        fi
++
++        # Every 60 s take a full dmesg/logcat snapshot so a reboot can be
++        # diagnosed from recovery even if the last heartbeat never ran.
++        if [ $((n % 12)) -eq 0 ]; then
++            dmesg > "$dir/dmesg_hb_v.txt" 2>&1
++            logcat -d -v threadtime > "$dir/logcat_hb.txt" 2>/dev/null
++            logcat -b crash -d -v threadtime > "$dir/logcat_crash_hb.txt" 2>/dev/null
++            ps -A > "$dir/ps_hb.txt" 2>/dev/null
++            getprop | grep -E "init.svc\.(zygote|surfaceflinger|vendor.audio|audioserver|apexd|vold)|sys\.(boot|init|powerctl)" \
++                > "$dir/props_hb.txt" 2>/dev/null
++        fi
++
++        kmsg "heartbeat n=${n}"
++        n=$((n + 1))
++        sleep 5
++    done
++}
++
++case "$stage" in
++    heartbeat)
++        heartbeat
++        ;;
++    *)
++        dump_stage "$stage"
++        ;;
++esac
+
+diff --git a/device/bluefox/NX1/init/debug_metadata.rc b/device/bluefox/NX1/init/debug_metadata.rc
+new file mode 100644
+--- /dev/null
++++ b/device/bluefox/NX1/init/debug_metadata.rc
+@@ -0,0 +1,34 @@
++# Dump boot-time diagnostics to /metadata/debug at each init phase so a
++# failing boot can be inspected from recovery (mount metadata and pull
++# /metadata/debug).
++on early-init
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh early-init
++
++on init
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh init
++
++on fs
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh fs
++
++on post-fs
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh post-fs
++
++on post-fs-data
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh post-fs-data
++
++on boot
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh boot
++
++on zygote-start
++    exec_background --seclabel u:r:init:s0 - root system -- /vendor/bin/debug_metadata.sh zygote-start
++
++# Heartbeat: log system liveness every 5 s so a hang can be pinpointed.
++service debug_metadata_heartbeat /vendor/bin/debug_metadata.sh heartbeat
++    class late_start
++    user root
++    group root system
++    seclabel u:r:init:s0
++    oneshot
++
++on property:sys.boot_completed=1
++    stop debug_metadata_heartbeat
+
+--- a/device/bluefox/NX1/init/Android.bp
++++ b/device/bluefox/NX1/init/Android.bp
+@@ -105,6 +105,21 @@
+     vendor: true,
+ }
+ 
++// Boot debug helper: dumps dmesg/dm/logcat to /metadata/debug at each
++// init phase (see debug_metadata.rc for the triggers).
++sh_binary {
++    name: "debug_metadata.sh",
++    src: "debug_metadata.sh",
++    vendor: true,
++}
++
++prebuilt_etc {
++    name: "debug_metadata.rc",
++    src: "debug_metadata.rc",
++    sub_dir: "init",
++    vendor: true,
++}
++
+ // Starts the 64-bit MTK Codec2 HAL service. The stock vendor partition ships
+ // the service binary but no rc file for it (only the 32-bit one), so this
+ // copy is kept as a device source file.
+
+--- a/device/bluefox/NX1/device.mk
++++ b/device/bluefox/NX1/device.mk
+@@ -19,6 +19,11 @@
+ # top of the 120px shade header).
+ $(shell cd frameworks/base && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-clock-center.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-clock-center.patch || true)
+ 
++# First-stage boot debug: dump kernel log + boot state to /metadata/debug as
++# soon as /metadata is mounted, so a hang before vendor init can be inspected
++# from recovery.
++$(shell cd system/core/init && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0004-first-stage-debug.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0004-first-stage-debug.patch || true)
++
+ # Display
+ TARGET_SCREEN_WIDTH := 540
+ TARGET_SCREEN_HEIGHT := 1168
+@@ -343,6 +348,11 @@
+     init_connectivity.rc \
+     ueventd.mt6768.rc
+ 
++# Boot debug: dump dmesg/dm/logcat to /metadata/debug at each init phase.
++PRODUCT_PACKAGES += \
++    debug_metadata.sh \
++    debug_metadata.rc
++
+ # Recovery
+ PRODUCT_COPY_FILES += \
+     $(LOCAL_PATH)/init/init.recovery.mt6768.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6768.rc
+
+diff --git a/system/core/fs_mgr/fs_mgr.cpp b/system/core/fs_mgr/fs_mgr.cpp
+index 45bb756..aff9548 100644
+--- a/system/core/fs_mgr/fs_mgr.cpp
++++ b/system/core/fs_mgr/fs_mgr.cpp
+@@ -1558,6 +1558,13 @@ int fs_mgr_mount_all(Fstab* fstab, int mount_mode) {
+     // where top_idx is 0. It will give SIGABRT
+     for (int i = 0; i < static_cast<int>(fstab->size()); i++) {
+         auto& current_entry = (*fstab)[i];
++        LINFO << "mount_all: [mode=" << mount_mode << "] considering "
++              << current_entry.blk_device << " -> " << current_entry.mount_point
++              << " fs_type=" << current_entry.fs_type
++              << " late_mount=" << current_entry.fs_mgr_flags.late_mount
++              << " checkpoint_fs=" << current_entry.fs_mgr_flags.checkpoint_fs
++              << " first_stage_mount=" << current_entry.fs_mgr_flags.first_stage_mount
++              << " formattable=" << current_entry.fs_mgr_flags.formattable;
+ 
+         // If a filesystem should have been mounted in the first stage, we
+         // ignore it here. With one exception, if the filesystem is
+@@ -1621,6 +1628,7 @@ int fs_mgr_mount_all(Fstab* fstab, int mount_mode) {
+             LERROR << "Skipping '" << current_entry.blk_device << "' during mount_all";
+             continue;
+         }
++        LINFO << "mount_all: device ready for " << current_entry.mount_point;
+ 
+         if (current_entry.fs_mgr_flags.avb) {
+             if (!avb_handle) {
+diff --git a/system/core/init/action.cpp b/system/core/init/action.cpp
+index 18f6360..bdfac80 100644
+--- a/system/core/init/action.cpp
++++ b/system/core/init/action.cpp
+@@ -16,6 +16,10 @@
+ 
+ #include "action.h"
+ 
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
+ #include <android-base/chrono_utils.h>
+ #include <android-base/logging.h>
+ #include <android-base/properties.h>
+@@ -157,6 +161,17 @@ void Action::ExecuteAllCommands() const {
+ }
+ 
+ void Action::ExecuteCommand(const Command& command) const {
++    // Boot debug: record the command being executed so a hang can be
++    // pinpointed. fsync so the marker survives a hard power-off.
++    std::string marker = BuildTriggersString() + " | " + command.BuildCommandString() + "\n";
++    mkdir("/metadata/debug", 0777);
++    int fd = open("/metadata/debug/last_action.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
++    if (fd >= 0) {
++        ssize_t written = write(fd, marker.data(), marker.size());
++        (void)written;
++        fsync(fd);
++        close(fd);
++    }
+     android::base::Timer t;
+     auto result = command.InvokeFunc(subcontext_);
+     auto duration = t.duration();
+diff --git a/system/core/init/first_stage_mount.cpp b/system/core/init/first_stage_mount.cpp
+index 0148a5a..0e5f069 100644
+--- a/system/core/init/first_stage_mount.cpp
++++ b/system/core/init/first_stage_mount.cpp
+@@ -16,9 +16,11 @@
+ 
+ #include "first_stage_mount.h"
+ 
++#include <cerrno>
+ #include <signal.h>
+ #include <stdlib.h>
+ #include <sys/mount.h>
++#include <sys/klog.h>
+ #include <unistd.h>
+ 
+ #include <chrono>
+@@ -240,6 +242,51 @@ Result<std::unique_ptr<FirstStageMount>> FirstStageMount::Create(const std::stri
+     return std::make_unique<FirstStageMountVBootV2>(std::move(*fstab));
+ }
+ 
++// First-stage boot debug: dump the kernel log and basic boot state to
++// /metadata/debug so a failing boot can be inspected from recovery. First
++// stage runs before SELinux is enforcing, so these writes are unrestricted.
++// "label" is embedded in the file names to identify the boot point.
++void DumpBootDebugToMetadata(const char* label) {
++    constexpr const char* kDir = "/metadata/debug";
++    if (mkdir(kDir, 0755) != 0 && errno != EEXIST) {
++        return;
++    }
++
++    auto write = [&](const std::string& name, const std::string& content) {
++        android::base::WriteStringToFile(content, std::string(kDir) + "/" + name);
++    };
++
++    // Marker first: proves this hook executed even if a later step fails.
++    write("MARKER_" + std::string(label), "first-stage debug dump executed\n");
++
++    std::string cmdline;
++    if (android::base::ReadFileToString("/proc/cmdline", &cmdline)) {
++        write("cmdline_" + std::string(label) + ".txt", cmdline);
++    }
++    std::string mounts;
++    if (android::base::ReadFileToString("/proc/mounts", &mounts)) {
++        write("mounts_" + std::string(label) + ".txt", mounts);
++    }
++    std::string version;
++    if (android::base::ReadFileToString("/proc/version", &version)) {
++        write("version_" + std::string(label) + ".txt", version);
++    }
++    std::string uptime;
++    if (android::base::ReadFileToString("/proc/uptime", &uptime)) {
++        write("uptime_" + std::string(label) + ".txt", uptime);
++    }
++
++    // Kernel log buffer via klogctl(SYSLOG_ACTION_READ_ALL).
++    int size = klogctl(10, nullptr, 0);  // SYSLOG_ACTION_SIZE_BUFFER
++    if (size > 0) {
++        std::string buf(size, '\0');
++        int n = klogctl(3, buf.data(), size);  // SYSLOG_ACTION_READ_ALL
++        if (n > 0) {
++            write("dmesg_" + std::string(label) + ".txt", buf.substr(0, n));
++        }
++    }
++}
++
+ bool FirstStageMountVBootV2::DoCreateDevices() {
+     if (!InitDevices()) return false;
+ 
+@@ -250,6 +297,7 @@ bool FirstStageMountVBootV2::DoCreateDevices() {
+     });
+     if (metadata_partition != fstab_.end()) {
+         if (MountPartition(metadata_partition, true /* erase_same_mounts */)) {
++            DumpBootDebugToMetadata("aftermetadata");
+             // Copies DSU AVB keys from the ramdisk to /metadata.
+             // Must be done before the following TrySwitchSystemAsRoot().
+             // Otherwise, ramdisk will be inaccessible after switching root.
+@@ -270,6 +318,7 @@ bool FirstStageMountVBootV2::DoFirstStageMount() {
+     }
+ 
+     if (!MountPartitions()) return false;
++    DumpBootDebugToMetadata("aftermount");
+ 
+     return true;
+ }
+diff --git a/system/core/init/first_stage_mount.h b/system/core/init/first_stage_mount.h
+index 54501d8..1f9a464 100644
+--- a/system/core/init/first_stage_mount.h
++++ b/system/core/init/first_stage_mount.h
+@@ -40,5 +40,10 @@ class FirstStageMount {
+ 
+ void SetInitAvbVersionInRecovery();
+ 
++// Boot debug helper implemented in first_stage_mount.cpp; dumps kernel log
++// and boot state to /metadata/debug. Declared here so second-stage init can
++// reuse it.
++void DumpBootDebugToMetadata(const char* label);
++
+ }  // namespace init
+ }  // namespace android
+diff --git a/system/core/init/init.cpp b/system/core/init/init.cpp
+index 7de53f9..9128114 100644
+--- a/system/core/init/init.cpp
++++ b/system/core/init/init.cpp
+@@ -26,6 +26,7 @@
+ #include <sys/eventfd.h>
+ #include <sys/mount.h>
+ #include <sys/signalfd.h>
++#include <sys/stat.h>
+ #include <sys/system_properties.h>
+ #include <sys/types.h>
+ #include <sys/utsname.h>
+@@ -40,6 +41,7 @@
+ #include <mutex>
+ #include <optional>
+ #include <thread>
++#include <sys/klog.h>
+ #include <vector>
+ 
+ #include <android-base/chrono_utils.h>
+@@ -638,6 +640,7 @@ static void HandleControlMessages() {
+ }
+ 
+ static Result<void> wait_for_coldboot_done_action(const BuiltinArguments& args) {
++    android::base::WriteStringToFile("waiting\n", "/metadata/debug/coldboot_wait.txt");
+     if (!prop_waiter_state.StartWaiting(kColdBootDoneProp, "true")) {
+         LOG(FATAL) << "Could not wait for '" << kColdBootDoneProp << "'";
+     }
+@@ -1051,6 +1054,10 @@ int SecondStageMain(int argc, char** argv) {
+         InstallRebootSignalHandlers();
+     }
+ 
++    // Boot debug: record that second-stage init started. /metadata was
++    // mounted by first-stage init, so the dump is still writable.
++    DumpBootDebugToMetadata("secondstage_start");
++
+     // No threads should be spin up until signalfd
+     // is registered. If the threads are indeed required,
+     // each of these threads _should_ make sure SIGCHLD signal
+@@ -1127,6 +1134,7 @@ int SecondStageMain(int argc, char** argv) {
+     // Now set up SELinux for second stage.
+     SelabelInitialize();
+     SelinuxRestoreContext();
++    DumpBootDebugToMetadata("secondstage_selinux");
+ 
+     Epoll epoll;
+     if (auto result = epoll.Open(); !result.ok()) {
+@@ -1147,6 +1155,43 @@ int SecondStageMain(int argc, char** argv) {
+     // InstallSignalFdHandler() which needs to be called before spawning any threads.
+     InitExtraDevices();
+ 
++    // Boot debug heartbeat: periodically dump the kernel log to /metadata/debug
++    // so a hang during trigger execution can be pinpointed. Use a forked child
++    // process instead of a thread so a wedged main thread cannot starve it.
++    pid_t heartbeat_pid = fork();
++    if (heartbeat_pid == 0) {
++        // Child: heartbeat writer.
++        setsid();
++        int seq = 0;
++        auto WriteSync = [](const std::string& path, const std::string& content) {
++            mkdir("/metadata/debug", 0777);
++            int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
++            if (fd < 0) return false;
++            bool ok = (write(fd, content.data(), content.size()) == (ssize_t)content.size());
++            if (fsync(fd) != 0) ok = false;
++            close(fd);
++            return ok;
++        };
++        WriteSync("/metadata/debug/heartbeat_started.txt", "forked\n");
++        for (;;) {
++            // Keep the write rate low: every 30 s a single fsync'ed dmesg
++            // snapshot. Frequent 130 KB writes + fsync to eMMC-metadata
++            // caused visible boot-time stalls.
++            sleep(30);
++            seq++;
++            LOG(INFO) << "boot_debug_heartbeat seq=" << seq;
++            WriteSync("/metadata/debug/heartbeat_seq.txt", std::to_string(seq) + "\n");
++            int size = klogctl(10, nullptr, 0);  // SYSLOG_ACTION_SIZE_BUFFER
++            if (size > 0) {
++                std::string buf(size, '\0');
++                int n = klogctl(3, buf.data(), size);  // SYSLOG_ACTION_READ_ALL
++                if (n > 0) {
++                    WriteSync("/metadata/debug/dmesg_hb.txt", buf.substr(0, n));
++                }
++            }
++        }
++    }
++
+     // If boot_timeout property has been set in a debug build, start the boot monitor
+     if (GetBoolProperty("ro.debuggable", false)) {
+         int timeout = GetIntProperty("ro.boot.boot_timeout", 0);
+@@ -1183,6 +1228,9 @@ int SecondStageMain(int argc, char** argv) {
+     ServiceList& sm = ServiceList::GetInstance();
+ 
+     LoadBootScripts(am, sm);
++    DumpBootDebugToMetadata("secondstage_rcparse");
++    // Main-thread marker right after rc parsing, before triggers start running.
++    android::base::WriteStringToFile("rcparse done\n", "/metadata/debug/after_rcparse.txt");
+ 
+     // Turning this on and letting the INFO logging be discarded adds 0.2s to
+     // Nexus 9 boot time, so it's disabled by default.
+@@ -1210,6 +1258,7 @@ int SecondStageMain(int argc, char** argv) {
+ 
+     am.QueueBuiltinAction(SetupCgroupsAction, "SetupCgroups");
+     am.QueueBuiltinAction(TestPerfEventSelinuxAction, "TestPerfEventSelinux");
++    android::base::WriteStringToFile("queued\n", "/metadata/debug/before_earlyinit.txt");
+     am.QueueEventTrigger("early-init");
+     am.QueueBuiltinAction(ConnectEarlyStageSnapuserdAction, "ConnectEarlyStageSnapuserd");
+ 
+@@ -1232,6 +1281,7 @@ int SecondStageMain(int argc, char** argv) {
+             "KeychordInit");
+ 
+     // Trigger all the boot actions to get us started.
++    android::base::WriteStringToFile("queued\n", "/metadata/debug/before_init_trigger.txt");
+     am.QueueEventTrigger("init");
+ 
+     // Copy logs captures from pstore. Flush the logs when boot completes
+

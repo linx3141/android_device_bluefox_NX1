@@ -1,0 +1,8 @@
+####################################
+# Product identity
+ro.product.brand=BLUEFOX
+ro.product.name=BF001
+ro.product.device=NX1
+ro.product.model=NX1
+ro.product.manufacturer=BLUEFOX
+####################################

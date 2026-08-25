@@ -1,0 +1,15 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+}
+
+phony {
+    name: "com.android.ranging",
+}
+
+phony {
+    name: "vendor_tracing_descriptors",
+}

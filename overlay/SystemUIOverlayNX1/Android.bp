@@ -1,0 +1,10 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+prebuilt_overlay {
+    name: "SystemUIOverlayNX1",
+    src: "SystemUIOverlayNX1.apk",
+    device_specific: true,
+}
