@@ -14,7 +14,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/bluefox/NX1/device.mk)
 
 # Inherit the lineage full phone configuration.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
 # Re-assert after common_full_phone.mk: LineageOS sets
 # PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := true for userdebug unless
@@ -29,7 +29,7 @@ PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG :=
 # These platform packages are not present in this LineageOS 24 tree.
 PRODUCT_PACKAGES := $(filter-out com.android.ranging vendor_tracing_descriptors,$(PRODUCT_PACKAGES))
 
-PRODUCT_NAME := lineage_NX1
+PRODUCT_NAME := custom_NX1
 PRODUCT_DEVICE := NX1
 PRODUCT_MANUFACTURER := BLUEFOX
 PRODUCT_BRAND := BLUEFOX

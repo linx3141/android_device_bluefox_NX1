@@ -974,7 +974,6 @@ vendor/lib/soundfx/libpreprocessingaidl_mtk.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.framework.mtksf_ext-V2-ndk.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.hardware.apmonitor-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.hardware.apmonitor@2.0.so;DISABLE_CHECKELF
-vendor/lib/vendor.mediatek.hardware.audio-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.hardware.audio@6.1.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.hardware.bluetooth.audio-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.1.so;DISABLE_CHECKELF
@@ -1427,7 +1426,6 @@ vendor/lib64/vendor.mediatek.hardware.aee@1.1.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.apmonitor-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.apmonitor@2.0.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.atci-V1-ndk.so;DISABLE_CHECKELF
-vendor/lib64/vendor.mediatek.hardware.audio-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.audio@6.1.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.bluetooth.audio-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.1.so;DISABLE_CHECKELF
