@@ -1,0 +1,20 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libsink_mtk_audio_shim",
+    system_ext_specific: true,
+    srcs: ["audio_track_shim.cpp"],
+    shared_libs: [
+        "libaudioclient",
+        "liblog",
+    ],
+    header_libs: [
+        "libaudioclient_headers",
+        "libmedia_headers",
+    ],
+    cpp_std: "c++20",
+    compile_multilib: "64",
+}

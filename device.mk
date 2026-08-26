@@ -277,7 +277,8 @@ PRODUCT_PACKAGES += \
     libmtkperf_client_vendor \
     libperfctl_vendor \
     libpowerhalwrap \
-    libpowerhalwrap_vendor
+    libpowerhalwrap_vendor \
+    libsink_mtk_audio_shim
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
