@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libaee_crypto_shim",
+    vendor: true,
+    srcs: ["crypto_mutex_shim.cpp"],
+    compile_multilib: "both",
+}

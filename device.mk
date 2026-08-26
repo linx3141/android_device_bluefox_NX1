@@ -273,6 +273,7 @@ PRODUCT_SOURCE_ROOT_DIRS += -vendor/oneplus
 # Power
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr \
+    libaee_crypto_shim \
     libmtkperf_client \
     libmtkperf_client_vendor \
     libperfctl_vendor \
