@@ -4,6 +4,7 @@
     android:versionName="1.0">
     <application android:hasCode="false" />
     <overlay android:targetPackage="com.android.phone"
+        android:isStatic="true"
         android:requiredSystemPropertyName="persist.vendor.ims_support"
         android:requiredSystemPropertyValue="1"
         android:priority="1" />

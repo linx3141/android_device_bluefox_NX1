@@ -469,7 +469,6 @@ vendor/etc/init/vendor.mediatek.hardware.mtkpower@1.0-init.rc
 vendor/etc/init/vendor.mediatek.hardware.nvram-sevice.rc
 vendor/etc/init/vendor.mediatek.hardware.pq_aidl-service.rc
 vendor/etc/init/volte_clientapi_ua.rc
-vendor/etc/init/wlan_assistant.rc
 vendor/etc/ipsec/ipsec.conf
 vendor/etc/ipsec/ipsec.d/cacerts/DigiCertGlobalRootCA.crt
 vendor/etc/ipsec/ipsec.d/cacerts/DigiCertGlobalRootG2.crt
@@ -856,7 +855,6 @@ vendor/lib/libdecrypt.so;DISABLE_CHECKELF
 vendor/lib/libdynamiclog.so;DISABLE_CHECKELF
 vendor/lib/libfgauge_gm30.so;DISABLE_CHECKELF
 vendor/lib/libfile_op.so;DISABLE_CHECKELF
-vendor/lib/libformatter.so;DISABLE_CHECKELF
 vendor/lib/libged.so;DISABLE_CHECKELF
 vendor/lib/libgpu_aux.so;DISABLE_CHECKELF
 vendor/lib/libgpud.so;DISABLE_CHECKELF
@@ -1001,6 +999,8 @@ vendor/lib/vpp_hdrmeta_handler_plugin.so;DISABLE_CHECKELF
 vendor/lib64/android.hardware.audio.core-impl-mediatek.so;DISABLE_CHECKELF
 vendor/lib64/android.hardware.bluetooth.audio-impl-mediatek.so;DISABLE_CHECKELF
 vendor/lib64/android.hardware.power-service-mediatek.so;DISABLE_CHECKELF
+vendor/lib64/android.hardware.light@2.0.so;DISABLE_CHECKELF
+vendor/lib64/android.system.suspend@1.0.so;DISABLE_CHECKELF
 vendor/lib64/arm.graphics-V5-ndk.so;DISABLE_CHECKELF
 vendor/lib64/arm.mali.platform-V2-ndk.so;DISABLE_CHECKELF
 vendor/lib64/egl/libGLES_mali.so;DISABLE_CHECKELF
@@ -1197,7 +1197,6 @@ vendor/lib64/libfft_vendor.so;DISABLE_CHECKELF
 vendor/lib64/libfgauge_gm30.so;DISABLE_CHECKELF
 vendor/lib64/libfile_op.so;DISABLE_CHECKELF
 vendor/lib64/libforkexecwrap.so;DISABLE_CHECKELF
-vendor/lib64/libformatter.so;DISABLE_CHECKELF
 vendor/lib64/libged.so;DISABLE_CHECKELF
 vendor/lib64/libgpu_aux.so;DISABLE_CHECKELF
 vendor/lib64/libgpud.so;DISABLE_CHECKELF
@@ -1238,7 +1237,6 @@ vendor/lib64/libminiui.so;DISABLE_CHECKELF
 vendor/lib64/libmipc.so;DISABLE_CHECKELF
 vendor/lib64/libmmprofile.so;DISABLE_CHECKELF
 vendor/lib64/libmnetlink_v104.so;DISABLE_CHECKELF
-vendor/lib64/libmnl.so;DISABLE_CHECKELF
 vendor/lib64/libmp4enc_sa.ca7.so;DISABLE_CHECKELF
 vendor/lib64/libmsbc_mtk.so;DISABLE_CHECKELF
 vendor/lib64/libmsnr.so;DISABLE_CHECKELF

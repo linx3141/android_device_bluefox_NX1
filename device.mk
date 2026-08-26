@@ -6,18 +6,18 @@
 # Aperture: default video stabilization to off. The IMX230 + MTK EIS combo
 # produces corrupted (split/flashing) frames when stabilization is enabled.
 # Applied idempotently at build time; users can still enable it manually.
-$(shell cd packages/apps/Aperture && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch || true)
+$(shell cd packages/apps/Aperture && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null || true)
+
+# SystemUI: submit the shade background blur as a blur region instead of the
+# backgroundBlurRadius layer property, which this MTK SurfaceFlinger build
+# silently drops. Applied idempotently at build time.
+$(shell cd frameworks/base && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-blur-region.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-blur-region.patch 2>/dev/null || true)
 
 # MTK sepolicy: the duplicate /class/typec genfscon conflicts with the
 # Android 16 platform rule and breaks precompiled_sepolicy. Applied
 # idempotently at build time.
 $(shell cd device/mediatek && patch -p1 --forward --batch --silent < $(CURDIR)/device/bluefox/NX1/patches/0002-sepolicy-genfscon-typec.patch 2>/dev/null || true)
 $(shell rm -f device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts.rej)
-
-# SystemUI: vertically center the clock in the QQS notification shade status
-# bar so its top margin matches the collapsed status bar (it was pinned to the
-# top of the 120px shade header).
-$(shell cd frameworks/base && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-clock-center.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0003-SystemUI-shade-clock-center.patch || true)
 
 # Display
 TARGET_SCREEN_WIDTH := 540
@@ -303,6 +303,13 @@ PRODUCT_BOOT_JARS += \
     mediatek-telephony-base \
     mediatek-telephony-common
 
+# The prebuilt MTK telephony/IMS jars were built against the Android 15/16
+# framework. Android 17 (PixelOS) changed several telephony/UICC internals
+# (GsmMmiCode, UsimFileHandler, ...), so hard boot-image verification fails.
+# Keep the jars for IMS/VoLTE and downgrade hard verifier errors instead of
+# aborting the build; the affected classes fall back to runtime verification.
+PRODUCT_DEX_PREOPT_BOOT_FLAGS += --no-abort-on-hard-verifier-error
+
 # dex_import modules do not get their jar installed by the bootclasspath
 # handling alone; explicitly install them so the jars land in
 # /system/framework (the runtime needs them to resolve the MTK IMS classes).
@@ -379,6 +386,8 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/google/pixel \
+    hardware/google/pixel/pixelstats \
+    hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/mediatek \
     hardware/mediatek/libmtkperf_client

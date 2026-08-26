@@ -35,7 +35,15 @@ def lib_fixup_drop_aidl_ndk(lib: str, partition: str, *args, **kwargs):
     return '' if lib.startswith('android.') and lib.endswith('-ndk') else lib
 
 
+def lib_fixup_formatter(lib: str, partition: str, *args, **kwargs):
+    # PixelOS/AOSP 17 ships a host-only Rust library named libformatter, which
+    # would shadow the stock MTK codec2 dependency. Route the stock blobs to
+    # the renamed libformatter_mtk prebuilt instead.
+    return 'libformatter_mtk' if lib == 'libformatter' else lib
+
+
 lib_fixups: lib_fixups_user_type = {
+    'libformatter': lib_fixup_formatter,
     **lib_fixups,
 }
 

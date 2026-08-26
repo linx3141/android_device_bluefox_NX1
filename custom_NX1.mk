@@ -3,6 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Kati runs inside the Soong nsjail sandbox with the source tree mounted
+# read-only. The build-time $(shell) patches below (Aperture, SystemUI) need
+# to write source files, so keep the source tree writable inside the sandbox.
+BUILD_BROKEN_SRC_DIR_IS_WRITABLE := true
+
 # Inherit from the common 64-bit product configuration. The MTK VoLTE stack
 # ships 32-bit daemons, so we need the 32-bit secondary ABI (zygote64_32).
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
