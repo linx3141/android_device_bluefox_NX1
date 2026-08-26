@@ -131,6 +131,58 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libutinterface_md.so'),
 }  # fmt: skip
 
+
+def postprocess_nx1(ctx):
+    """Re-apply the custom ELF/rc patches after stock files are extracted."""
+    import os as _os
+    import sys as _sys
+
+    _sys.path.insert(
+        0,
+        _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'patches'),
+    )
+    import elf_patch
+
+    root = _proprietary_root
+    elf_patches = [
+        ('vendor/bin/aee_aedv', 'libaee_crypto_shim.so'),
+        ('vendor/bin/aee_aedv64', 'libaee_crypto_shim.so'),
+        ('vendor/bin/mnld', 'libmnl_mtk.so'),
+        ('system_ext/lib64/libsink-mtk.so', 'libsink_mtk_audio_shim.so'),
+    ]
+    for rel, needed in elf_patches:
+        target = _os.path.join(root, rel)
+        if not _os.path.exists(target):
+            continue
+        try:
+            elf_patch.add_needed(target, needed)
+        except Exception as exc:  # keep extraction going; report loudly
+            print(f'[NX1] ERROR patching {rel}: {exc}', file=_sys.stderr)
+
+    # libmnl_mtk is the stock MTK GPS ML library under a distinct name; if a
+    # re-extract happened to restore libmnl.so, refresh the renamed copy too.
+    libmnl = _os.path.join(root, 'vendor/lib64/libmnl.so')
+    libmnl_mtk = _os.path.join(root, 'vendor/lib64/libmnl_mtk.so')
+    if _os.path.exists(libmnl) and not _os.path.exists(libmnl_mtk):
+        import shutil
+        shutil.copy2(libmnl, libmnl_mtk)
+
+    rc_rel = 'system_ext/etc/init/init.vtservice.rc'
+    rc = _os.path.join(root, rc_rel)
+    preload = '    setenv LD_PRELOAD /system_ext/lib64/libsink_mtk_audio_shim.so'
+    if _os.path.exists(rc):
+        with open(rc, 'r', encoding='utf-8') as f:
+            content = f.read()
+        if preload not in content:
+            content = content.replace(
+                '    ioprio rt 4\n',
+                '    ioprio rt 4\n' + preload + '\n',
+                1,
+            )
+            with open(rc, 'w', encoding='utf-8') as f:
+                f.write(content)
+
+
 module = ExtractUtilsModule(
     'NX1',
     'bluefox',
@@ -138,6 +190,7 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )
+module.add_postprocess_fn(postprocess_nx1)
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)
