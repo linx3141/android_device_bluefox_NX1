@@ -8,6 +8,10 @@
 # Applied idempotently at build time; users can still enable it manually.
 $(shell cd packages/apps/Aperture && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch || true)
 
+# SystemUI: enlarge the lockscreen lock icon (36dp -> 48dp radius). The size
+# is hardcoded in SystemUI, so apply it as a source patch at build time.
+$(shell cd frameworks/base && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0004-SystemUI-lock-icon-size.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0004-SystemUI-lock-icon-size.patch 2>/dev/null || true)
+
 # MTK sepolicy: the duplicate /class/typec genfscon conflicts with the
 # Android 16 platform rule and breaks precompiled_sepolicy. Applied
 # idempotently at build time.
