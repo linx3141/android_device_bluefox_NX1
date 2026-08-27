@@ -233,6 +233,13 @@ ro.surface_flinger.has_HDR_display=false
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 ro.surface_flinger.primary_display_orientation=ORIENTATION_0
 ro.surface_flinger.supports_background_blur=true
+# Window background blur (setBackgroundBlurRadius) is supported but disabled
+# by default. It is not force-disabled: users can enable it at runtime with
+# `adb shell settings put global disable_window_blurs 0` (or `wm disable-blur
+# false`); reset with `... 1`. The default value is provided through
+# Settings.Global.DISABLE_WINDOW_BLURS by BlurController when this property is
+# true.
+ro.surface_flinger.blur_disabled_by_default=true
 vendor.sf.hwc_repaint_fmt=3
 # TEE
 ro.vendor.mtk_trustonic_tee_support=1
