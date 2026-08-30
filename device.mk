@@ -3,18 +3,27 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Aperture: default video stabilization to off. The IMX230 + MTK EIS combo
-# produces corrupted (split/flashing) frames when stabilization is enabled.
-# Applied idempotently at build time; users can still enable it manually.
-$(shell cd packages/apps/Aperture && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0001-Aperture-video-stabilization-default-off.patch 2>/dev/null || true)
-
-# SystemUI: enlarge the lockscreen lock icon (36dp -> 48dp radius). The size
-# is hardcoded in SystemUI, so apply it as a source patch at build time.
-$(shell cd frameworks/base && git apply --check $(CURDIR)/device/bluefox/NX1/patches/0004-SystemUI-lock-icon-size.patch 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/0004-SystemUI-lock-icon-size.patch 2>/dev/null || true)
+# Build-time source patches, applied idempotently: `git apply --check` fails
+# once a patch is already applied, so repeated builds are no-ops and a clean
+# repo sync is sufficient - no manual edits required.
+#
+# - 0001 Aperture: default video stabilization to off. The IMX230 + MTK EIS
+#   combo produces corrupted (split/flashing) frames when stabilization is
+#   enabled; users can still enable it manually.
+# - 0004 SystemUI: enlarge the lockscreen lock icon (36dp -> 48dp radius).
+#   The size is hardcoded in SystemUI, hence the source patch.
+$(shell \
+  for spec in \
+    "packages/apps/Aperture:0001-Aperture-video-stabilization-default-off.patch" \
+    "frameworks/base:0004-SystemUI-lock-icon-size.patch" \
+  ; do \
+    repo=$${spec%%:*}; f=$${spec##*:}; \
+    (cd $$repo && git apply --check $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null) || true; \
+  done)
 
 # MTK sepolicy: the duplicate /class/typec genfscon conflicts with the
-# Android 16 platform rule and breaks precompiled_sepolicy. Applied
-# idempotently at build time.
+# Android 16 platform rule and breaks precompiled_sepolicy. This is a plain
+# unified diff (device/mediatek is not a git worktree), so it needs patch(1).
 $(shell cd device/mediatek && patch -p1 --forward --batch --silent < $(CURDIR)/device/bluefox/NX1/patches/0002-sepolicy-genfscon-typec.patch 2>/dev/null || true)
 $(shell rm -f device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts.rej)
 
@@ -50,7 +59,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_ven
 PRODUCT_PACKAGES += \
     update_engine \
     update_engine_sideload \
-    update_verifier
+    update_verifier \
+    Updater
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \

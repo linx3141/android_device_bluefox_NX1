@@ -185,7 +185,6 @@ vendor/bin/volte_rcs_ua;DISABLE_CHECKELF
 vendor/bin/volte_stack;DISABLE_CHECKELF
 vendor/bin/volte_ua;DISABLE_CHECKELF
 vendor/bin/wfca;DISABLE_CHECKELF
-vendor/bin/wlan_assistant;DISABLE_CHECKELF
 vendor/bin/wmt_launcher;DISABLE_CHECKELF
 vendor/bin/wmt_loader;DISABLE_CHECKELF
 vendor/etc/.tp/.ht120.mtc

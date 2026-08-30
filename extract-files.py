@@ -19,11 +19,59 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
+from extract_utils.module import ProprietaryFile
 
 namespace_imports = [
     'hardware/mediatek',
     'hardware/mediatek/libmtkperf_client',
 ]
+
+# wlan_assistant is provided by the hardware/mediatek source module (binary +
+# /vendor/etc/init/wlan_assistant.rc). The stock prebuilt must never be
+# extracted/shipped: it shadows the source module by name and leaves an
+# orphaned rc install rule that conflicts with the device tree.
+NX1_SKIPPED_FILES = {'vendor/bin/wlan_assistant'}
+
+
+def _filter_skipped_files(file_list):
+    """Drop NX1_SKIPPED_FILES from every FileList container."""
+    for attr in (
+        'files',
+        'pinned_files',
+        'package_symlinks',
+        'filegroup_files',
+        'copy_files',
+        'all_files',
+        'package_files',
+        'boot_jars',
+        'dummy_shared_libs',
+    ):
+        old = getattr(file_list, attr)
+        new = type(old)()
+        for f in old:
+            if f.dst not in NX1_SKIPPED_FILES:
+                new.add(f)
+        setattr(file_list, attr, new)
+
+
+class NX1ProprietaryFile(ProprietaryFile):
+    """Proprietary-files parser that never extracts the skipped blobs."""
+
+    def parse(self):
+        super().parse()
+        _filter_skipped_files(self.file_list)
+
+    def write_to_file(self):
+        # Keep the skipped entries out of the regenerated list as well.
+        try:
+            lines = self.file_list._FileList__lines_or_files
+            self.file_list._FileList__lines_or_files = [
+                line for line in lines
+                if getattr(line, 'dst', None) not in NX1_SKIPPED_FILES
+            ]
+        except Exception:
+            pass
+        super().write_to_file()
 
 
 def lib_fixup_drop_aidl_ndk(lib: str, partition: str, *args, **kwargs):
@@ -144,6 +192,14 @@ def postprocess_nx1(ctx):
     import elf_patch
 
     root = _proprietary_root
+
+    # Belt and braces: never keep the stock wlan_assistant prebuilt around.
+    for rel in NX1_SKIPPED_FILES:
+        skipped = _os.path.join(root, rel)
+        if _os.path.exists(skipped):
+            _os.remove(skipped)
+            print(f'[NX1] removed skipped blob {rel}')
+
     elf_patches = [
         ('vendor/bin/aee_aedv', 'libaee_crypto_shim.so'),
         ('vendor/bin/aee_aedv64', 'libaee_crypto_shim.so'),
@@ -190,6 +246,10 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )
+# Use the skipping parser for the main proprietary-files.txt list.
+module.proprietary_files = [
+    NX1ProprietaryFile(module.proprietary_file_path('proprietary-files.txt')),
+]
 module.add_postprocess_fn(postprocess_nx1)
 
 if __name__ == '__main__':

@@ -236,9 +236,9 @@ ro.surface_flinger.supports_background_blur=true
 # Window background blur (setBackgroundBlurRadius) is supported but disabled
 # by default. It is not force-disabled: users can enable it at runtime with
 # `adb shell settings put global disable_window_blurs 0` (or `wm disable-blur
-# false`); reset with `... 1`. The default value is provided through
-# Settings.Global.DISABLE_WINDOW_BLURS by BlurController when this property is
-# true.
+# false`); reset with `... 1`. This property makes Settings.Global
+# DISABLE_WINDOW_BLURS default to 1 when the setting is unset, matching the
+# Settings accessibility "reduce blur" switch default (patch 0005).
 ro.surface_flinger.blur_disabled_by_default=true
 vendor.sf.hwc_repaint_fmt=3
 # TEE
