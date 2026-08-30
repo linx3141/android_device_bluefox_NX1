@@ -218,18 +218,14 @@ DEVICE_PACKAGE_OVERLAYS += \
     $(LOCAL_PATH)/overlay-lineage
 
 PRODUCT_PACKAGES += \
-    FrameworkOverlayNX1 \
-    FrameworksResOverlayNX1 \
     FrameworksResCutoutOverlay \
     FrameworksResOverlayCommon \
     FrameworksResStatusBarOverlay \
     CarrierConfigCommon \
     LineageSettingsOverlayCommon \
     LineageSystemUIOverlayCommon \
-    LineageSystemUIOverlayNX1 \
     NcmTetheringOverlay \
     PixelLauncherResTarget \
-    SystemUIOverlayNX1 \
     SystemUIPaddingOverlayNX1
 
 # Infrared
