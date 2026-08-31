@@ -78,18 +78,6 @@
         <fqname>ISoundTriggerHw/default</fqname>
     </hal>
     <hal format="aidl">
-        <name>vendor.mediatek.hardware.aee</name>
-        <fqname>IAee/AEE</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.apmonitor</name>
-        <fqname>IApmService/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.atci</name>
-        <fqname>IAtcid/default</fqname>
-    </hal>
-    <hal format="aidl">
         <name>vendor.mediatek.hardware.audio</name>
         <fqname>IMtkAudio/default</fqname>
     </hal>
@@ -114,28 +102,8 @@
         <fqname>IComposerExt/default</fqname>
     </hal>
     <hal format="aidl">
-        <name>vendor.mediatek.hardware.dmc</name>
-        <fqname>IDmcService/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.log</name>
-        <fqname>ILog/ATMWiFiHidlServer</fqname>
-        <fqname>ILog/ConnsysFWHidlServer</fqname>
-        <fqname>ILog/LoggerHidlServer</fqname>
-        <fqname>ILog/MobileLogHidlServer</fqname>
-        <fqname>ILog/ModemLogHidlServer</fqname>
-    </hal>
-    <hal format="aidl">
         <name>vendor.mediatek.hardware.mdmonitor</name>
         <fqname>IMDMonitorService/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.mmagent</name>
-        <fqname>IMMAgent/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.mms</name>
-        <fqname>IMms/default</fqname>
     </hal>
     <hal format="aidl">
         <name>vendor.mediatek.hardware.mtkradioex.data</name>

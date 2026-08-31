@@ -263,17 +263,6 @@ BOARD_VENDOR_KERNEL_MODULES += \
     $(KERNEL_PATH)/vendor_dlkm/lib/modules/gps_drv_stp.ko \
     $(KERNEL_PATH)/vendor_dlkm/lib/modules/wlan_drv_gen4m_6768.ko \
     $(KERNEL_PATH)/vendor_dlkm/lib/modules/fmradio_drv_mt6631.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/cmdq-test.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_backlight_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_emi_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_gpu_adv_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_gpu_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_ipi_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_mcupm_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_scmi_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_sspm_api.ko \
-    $(KERNEL_PATH)/vendor_dlkm/lib/modules/met_vcore_api.ko \
     $(KERNEL_PATH)/vendor_dlkm/lib/modules/tui-common.ko
 
 # Partitions
