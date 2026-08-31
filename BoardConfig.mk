@@ -39,10 +39,11 @@ TARGET_CPU_VARIANT_RUNTIME := cortex-a75
 # /vendor/bin) is built as 32-bit binaries and relies on the 32-bit bionic
 # runtime, so the device must ship both ABIs (zygote64_32).
 TARGET_2ND_ARCH := arm
-TARGET_2ND_ARCH_VARIANT := armv8-a
+TARGET_2ND_ARCH_VARIANT := armv8-2a
 TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := generic
+TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a55
 TARGET_SUPPORTS_32_BIT_APPS := true
 TARGET_SUPPORTS_64_BIT_APPS := true
 # Boot image
@@ -73,7 +74,7 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
 BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 
-BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2 androidboot.serialconsole=0 loglevel=8
+BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2 androidboot.serialconsole=0
 BOARD_BOOTCONFIG := androidboot.serialconsole=0
 
 # Bootloader
@@ -94,158 +95,12 @@ TARGET_PREBUILT_KERNEL := $(KERNEL_PATH)/$(BOARD_KERNEL_IMAGE_NAME)
 
 # The GKI kernel builds the eMMC/UFS and other first-stage drivers as
 # modules. Stock keeps them in the vendor ramdisk (see
-# BLUEFOX-NX1/T69_S39_BLUEFOX_NX1_B1USA_20260112/vendor_boot.img), so mirror
-# that set here, otherwise init cannot find any block device and recovery
-# cannot start.
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/bootprof.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mrdump.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/aee_aed.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_printk_ctrl.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/log_store.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/nvmem_mtk-devinfo.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-socinfo.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_wdt.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/timer-mediatek.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clk-common.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clk-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clk-mt6768-pg.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clkchk-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clkdbg-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clk-fmeter-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/device-apc-common-legacy.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/device-apc-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-scpsys.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-scpsys-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-scpsys-bringup.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pd-chk-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pinctrl-mtk-v2.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pinctrl-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pinctrl-mtk-common-v2_debug.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/i2c-mt65xx.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-pmic-wrap.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mt6397.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mt6358-regulator.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/cache-parity.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/memory-amms.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mt635x-auxadc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/clkbuf.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/teeperf.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mcDrvModule.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/isee.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tkcore.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tkcore_drv.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/dvfsrc-opp-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-dvfsrc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-dvfsrc-regulator.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_dramc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-emi.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/cqhci.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/blocktag.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pidmap.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmc-dbg.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-uart-apdma.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/emicen.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/emimpu.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/emiisu.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/emictrl.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/emi-dummy.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/8250_mtk.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/regulator-vibrator.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/rtc-mt6397.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/phy-generic.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/phy-mtk-tphy.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/musb_hdrc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/musb_main.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/usb_meta.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmc-wp.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/spi-mt65xx.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/irq-dbg.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/extdev_io_class.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pd_dbg_info.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tcpc_class.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tcpc_rt1711h.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pmic_lbat_service.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pmic_lvsys_notify.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/sgm41513d_charger.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-pmic-keys.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-kpd.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mmprofile.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mme.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_cpuhp.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_cpuidle.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-smi.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-smi-dbg.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-icc-core.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmdvfs-ftrace.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmdebug-vcp-stub.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmdvfs.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mmdvfs-debug.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mmqos-common.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mmqos-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_iommu_util.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_iommu.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/iommu_secure.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/iommu_debug.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/iommu_test.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/system_heap.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-cmdq-drv-ext.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/cmdq-platform-mt6768.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/cmdq_helper_inf.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mt6577_auxadc.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/adapter_class.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/charger_class.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_charger_algorithm_class.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_chg_type_det.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_charger_framework.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mt6358_battery.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_battery_manager.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/extcon-mtk-usb.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/rt_pd_manager.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/sc8960x_charger.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tcpci_late_sync.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/pwm-mtk-disp.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_bp_thl.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/leds-mtk.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/leds-mtk-disp.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/leds-mtk-pwm.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/lcm_gpio.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/leds_aw20036.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/spi_slave.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-mml.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_sync.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_panel_ext.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_disp_notify.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/drm_dma_helper.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/drm_display_helper.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/panel-hi8561e_dsi_vdo_yk6xx.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/panel-hi8561n_dsi_vdo_yk6xx.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mediatek-drm.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/aee_rs.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/ufs-mediatek-mod.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/ufs-mediatek-dbg.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/rpmb.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/rpmb-mtk.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/dbg_error_flag.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/sec-rng.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/tui-common.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/jd9365tg_i2c.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/jd9365tn_i2c.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/aee_hangdet.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/arm_dsu_pmu.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/load_track.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/monitor_hang.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk-cqdma.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_battery_oc_throttling.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_dynamic_loading_throttling.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_low_battery_throttling.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_mdpm_v1.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/mtk_pbm.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/reboot-mode.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/sec.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/syscon-reboot-mode.ko \
-    $(KERNEL_PATH)/vendor_ramdisk_modules/uload_ind.ko \
+# BLUEFOX-NX1/T69_S39_BLUEFOX_NX1_B1USA_20260112/vendor_boot.img), so all ko
+# listed in vendor_ramdisk_modules/modules.load are included, otherwise init
+# cannot find any block device and recovery cannot start. Order matters: the
+# file mirrors stock's module load order (clkbuf must load after the pmic
+# drivers), so a plain $(wildcard) (alphabetical) breaks early boot.
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(addprefix $(KERNEL_PATH)/vendor_ramdisk_modules/,$(shell cat $(KERNEL_PATH)/vendor_ramdisk_modules/modules.load))
 
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 
@@ -292,13 +147,6 @@ BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 
-BOARD_ODM_DLKMIMAGE_PARTITION_SIZE := 348160
-BOARD_PRODUCTIMAGE_PARTITION_SIZE := 3221225472
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2147483648
-BOARD_SYSTEM_DLKMIMAGE_PARTITION_SIZE := 7278592
-BOARD_SYSTEM_EXTIMAGE_PARTITION_SIZE := 1073741824
-BOARD_VENDORIMAGE_PARTITION_SIZE := 805306368
-BOARD_VENDOR_DLKMIMAGE_PARTITION_SIZE := 12697600
 
 TARGET_COPY_OUT_ODM := vendor/odm
 TARGET_COPY_OUT_ODM_DLKM := odm_dlkm
@@ -310,7 +158,7 @@ TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
 BOARD_USES_METADATA_PARTITION := true
 
-# -include vendor/lineage/config/BoardConfigReservedSize.mk
+-include vendor/lineage/config/BoardConfigReservedSize.mk
 
 # Recovery
 BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
