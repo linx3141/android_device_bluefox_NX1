@@ -1,8 +1,6 @@
 ####################################
 # Audio
 audio.deep_buffer.media=true
-ro.config.vc_call_vol_default=6
-ro.config.vc_call_vol_steps=8
 # Camera
 camera.disable_zsl_mode=1
 vendor.camera.mdp.cz.enable=1
@@ -146,9 +144,6 @@ ro.vendor.pq.mtk_video_transition=0
 drm.service.enabled=true
 persist.vendor.mtk_rpmb_disable=1
 ro.netflix.bsp_rev=MTK6768-19054-1
-# FM Radio
-persist.vendor.connsys.fm_chipid=mt6631
-ro.vendor.fm.platform=mt6631
 # GNSS
 ro.vendor.mtk_agps_app=1
 ro.vendor.mtk_gps_support=1

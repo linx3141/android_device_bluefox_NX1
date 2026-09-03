@@ -27,7 +27,9 @@ $(shell \
 $(shell cd device/mediatek && patch -p1 --forward --batch --silent < $(CURDIR)/device/bluefox/NX1/patches/0002-sepolicy-genfscon-typec.patch 2>/dev/null || true)
 $(shell rm -f device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts.rej)
 
-# Display
+# Display. Must be set here (product stage), NOT only in BoardConfig.mk:
+# vendor/custom/config/common.mk reads TARGET_SCREEN_WIDTH during lunch to
+# pick the bootanimation resolution, before BoardConfig.mk is evaluated.
 TARGET_SCREEN_WIDTH := 540
 TARGET_SCREEN_HEIGHT := 1168
 TARGET_SCREEN_DENSITY := 240
@@ -40,9 +42,6 @@ PRODUCT_MAX_PAGE_SIZE_SUPPORTED := 4096
 # the current release (202504), which changes framework behavior (e.g. the
 # UiccController physical-slot adjustment) and crashes com.android.phone.
 PRODUCT_SHIPPING_API_LEVEL := 35
-
-# These platform packages are not present in this LineageOS 24 tree.
-PRODUCT_PACKAGES := $(filter-out com.android.ranging vendor_tracing_descriptors,$(PRODUCT_PACKAGES))
 
 # Inherit generic_ramdisk product configuration
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
@@ -232,8 +231,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.consumerir.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.consumerir.xml
 
-PRODUCT_PACKAGES += \
-
 # Face unlock
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
@@ -250,26 +247,6 @@ PRODUCT_COPY_FILES += \
 
 # Platform
 TARGET_BOARD_PLATFORM := mt6768
-
-# Keep userdebug builds fully debuggable (recovery adb/fastbootd USB).
-# LineageOS defaults PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG to true for
-# userdebug (which disables ro.debuggable and breaks USB in
-# recovery/fastbootd) unless WITH_ADB_INSECURE is defined. Defining it
-# also makes ro.adb.secure=0, so post_process_props appends
-# persist.sys.usb.config=adb and the gadget enumerates.
-# NOTE: do NOT assign PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG=false here.
-# add_json_bool treats any non-empty value as true, so the literal
-# string "false" would still disable ro.debuggable. The variable must
-# stay empty; it is cleared in lineage_NX1.mk after common_full_phone.mk.
-ifeq ($(TARGET_BUILD_VARIANT),userdebug)
-WITH_ADB_INSECURE := true
-endif
-
-# The OnePlus trees under device/oneplus and vendor/oneplus are local
-# reference copies of upstream LineageOS (not part of this product).
-# Exclude them from Soong scanning so they don't break the NX1 build.
-PRODUCT_SOURCE_ROOT_DIRS += -device/oneplus
-PRODUCT_SOURCE_ROOT_DIRS += -vendor/oneplus
 
 # Power
 PRODUCT_PACKAGES += \
@@ -411,8 +388,6 @@ PRODUCT_COPY_FILES += \
 # Touch panel (JADARD JD9365 TDDI) firmware; the ramdisk copies are needed by
 # first-stage init so the touch driver can probe in recovery.
 PRODUCT_COPY_FILES += \
-    vendor/bluefox/NX1/proprietary/vendor/firmware/Jadardtg_firmware.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/Jadardtg_firmware.bin \
-    vendor/bluefox/NX1/proprietary/vendor/firmware/Jadardtn_firmware.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/Jadardtn_firmware.bin \
     vendor/bluefox/NX1/proprietary/vendor/firmware/Jadardtg_firmware.bin:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/vendor/firmware/Jadardtg_firmware.bin \
     vendor/bluefox/NX1/proprietary/vendor/firmware/Jadardtn_firmware.bin:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/vendor/firmware/Jadardtn_firmware.bin
 

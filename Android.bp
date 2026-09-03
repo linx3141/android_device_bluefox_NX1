@@ -5,11 +5,3 @@
 
 soong_namespace {
 }
-
-phony {
-    name: "com.android.ranging",
-}
-
-phony {
-    name: "vendor_tracing_descriptors",
-}

@@ -21,18 +21,16 @@ $(call inherit-product, device/bluefox/NX1/device.mk)
 # Inherit the lineage full phone configuration.
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
-# Re-assert after common_full_phone.mk: LineageOS sets
-# PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := true for userdebug unless
-# WITH_ADB_INSECURE is defined (see vendor/lineage/config/common.mk).
-# WITH_ADB_INSECURE is set in device.mk; this clears the variable anyway
-# so recovery/fastbootd USB stays enabled in userdebug builds. It must be
-# an EMPTY assignment: build/make/common/json.mk's add_json_bool maps any
-# non-empty value (including the string "false") to JSON true, which would
-# force ro.debuggable=0 in the generated build props.
+# userdebug: keep ro.debuggable=1 (recovery adb/fastbootd USB) while ADB
+# stays authenticated (ro.adb.secure=1). LineageOS' common.mk sets
+# PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := true for userdebug (ro.debuggable=0)
+# unless WITH_ADB_INSECURE is defined; we do not define WITH_ADB_INSECURE
+# because it forces ro.adb.secure=0, so clear the variable here - after
+# common_full_phone.mk - instead. It must be an EMPTY assignment:
+# build/make/common/json.mk's add_json_bool maps any non-empty value
+# (including the string "false") to JSON true, which would force
+# ro.debuggable=0 in the generated build props.
 PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG :=
-
-# These platform packages are not present in this LineageOS 24 tree.
-PRODUCT_PACKAGES := $(filter-out com.android.ranging vendor_tracing_descriptors,$(PRODUCT_PACKAGES))
 
 PRODUCT_NAME := custom_NX1
 PRODUCT_DEVICE := NX1

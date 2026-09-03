@@ -30,7 +30,36 @@ namespace_imports = [
 # /vendor/etc/init/wlan_assistant.rc). The stock prebuilt must never be
 # extracted/shipped: it shadows the source module by name and leaves an
 # orphaned rc install rule that conflicts with the device tree.
-NX1_SKIPPED_FILES = {'vendor/bin/wlan_assistant'}
+#
+# The vendor/etc audio policy files and AOSP hardware feature XMLs below are
+# installed from AOSP/device-tree sources instead of the stock blobs
+# (device.mk: configs/audio/ + frameworks/av + frameworks/native), so the
+# stock copies must not be extracted either - otherwise the same destination
+# file is installed twice from two sources.
+NX1_SKIPPED_FILES = {
+    'vendor/bin/wlan_assistant',
+    # audio policy files (device.mk configs/audio/ + frameworks/av copies)
+    'vendor/etc/a2dp_in_audio_policy_configuration.xml',
+    'vendor/etc/audio_device.xml',
+    'vendor/etc/audio_effects_config.xml',
+    'vendor/etc/audio_policy_configuration.xml',
+    'vendor/etc/audio_policy_configuration_bluetooth_legacy_hal.xml',
+    'vendor/etc/audio_policy_volumes.xml',
+    'vendor/etc/default_volume_tables.xml',
+    'vendor/etc/bluetooth_audio_policy_configuration.xml',
+    'vendor/etc/bluetooth_offload_audio_policy_configuration.xml',
+    'vendor/etc/usb_audio_accessory_only_policy_configuration.xml',
+    'vendor/etc/r_submix_audio_policy_configuration.xml',
+    # AOSP feature XMLs (frameworks/native/data/etc copies)
+    'vendor/etc/permissions/android.hardware.audio.low_latency.xml',
+    'vendor/etc/permissions/android.hardware.consumerir.xml',
+    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.distinct.xml',
+    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml',
+    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.xml',
+    'vendor/etc/permissions/android.hardware.usb.accessory.xml',
+    'vendor/etc/permissions/android.hardware.usb.host.xml',
+    'vendor/etc/permissions/android.software.midi.xml',
+}
 
 
 def _filter_skipped_files(file_list):
