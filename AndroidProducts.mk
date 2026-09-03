@@ -4,4 +4,7 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/custom_NX1.mk
+    $(LOCAL_DIR)/lineage_NX1.mk
+
+COMMON_LUNCH_CHOICES := \
+    lineage_NX1-userdebug

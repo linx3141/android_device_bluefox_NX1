@@ -19,7 +19,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/bluefox/NX1/device.mk)
 
 # Inherit the lineage full phone configuration.
-$(call inherit-product, vendor/custom/config/common_full_phone.mk)
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 # userdebug: keep ro.debuggable=1 (recovery adb/fastbootd USB) while ADB
 # stays authenticated (ro.adb.secure=1). LineageOS' common.mk sets
@@ -32,7 +32,7 @@ $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 # ro.debuggable=0 in the generated build props.
 PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG :=
 
-PRODUCT_NAME := custom_NX1
+PRODUCT_NAME := lineage_NX1
 PRODUCT_DEVICE := NX1
 PRODUCT_MANUFACTURER := BLUEFOX
 PRODUCT_BRAND := BLUEFOX

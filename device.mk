@@ -28,8 +28,8 @@ $(shell cd device/mediatek && patch -p1 --forward --batch --silent < $(CURDIR)/d
 $(shell rm -f device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts.rej)
 
 # Display. Must be set here (product stage), NOT only in BoardConfig.mk:
-# vendor/custom/config/common.mk reads TARGET_SCREEN_WIDTH during lunch to
-# pick the bootanimation resolution, before BoardConfig.mk is evaluated.
+# the ROM common config reads TARGET_SCREEN_WIDTH during lunch to pick the
+# bootanimation resolution, before BoardConfig.mk is evaluated.
 TARGET_SCREEN_WIDTH := 540
 TARGET_SCREEN_HEIGHT := 1168
 TARGET_SCREEN_DENSITY := 240
