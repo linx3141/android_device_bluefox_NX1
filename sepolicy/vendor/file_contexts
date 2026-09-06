@@ -1,6 +1,2 @@
-# Fingerprint
-/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.example              u:object_r:hal_fingerprint_default_exec:s0
-/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.gf                   u:object_r:hal_fingerprint_default_exec:s0
-
 # Bluetooth
 /vendor/bin/hw/android\.hardware\.bluetooth-service-mediatek                          u:object_r:hal_bluetooth_default_exec:s0
