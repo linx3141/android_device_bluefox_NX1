@@ -20,7 +20,7 @@ system_ext/lib64/libvcodec_capenc.so;DISABLE_CHECKELF
 system_ext/lib64/libvt_avsync.so;DISABLE_CHECKELF
 system_ext/lib64/vendor.mediatek.hardware.videotelephony-V1-ndk.so;MODULE_SUFFIX=_systemext;DISABLE_CHECKELF
 system_ext/lib64/vendor.mediatek.hardware.videotelephony@1.0.so;DISABLE_CHECKELF
-system_ext/lib64/libsink.so:system_ext/lib64/libsink-mtk.so;FIX_SONAME;DISABLE_CHECKELF
+system_ext/lib64/libsink.so:system_ext/lib64/libsink-mtk.so;FIX_SONAME;DISABLE_DEPS;DISABLE_CHECKELF
 system_ext/priv-app/ImsService/ImsService.apk
 system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 system_ext/priv-app/MtkTelephonyAssist/MtkTelephonyAssist.apk
@@ -1330,5 +1330,3 @@ vendor/lib64/vendor.mediatek.hardware.pq_aidl-V4-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.pq_aidl-V7-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vendor.mediatek.hardware.videotelephony-V1-ndk.so;DISABLE_CHECKELF
 vendor/lib64/vpp_hdrmeta_handler_plugin.so;DISABLE_CHECKELF
-vendor/ro.prop
-vendor/rw.prop

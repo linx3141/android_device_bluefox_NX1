@@ -4,9 +4,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-import os
-import sys
-
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -19,88 +16,11 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-from extract_utils.module import ProprietaryFile
 
 namespace_imports = [
     'hardware/mediatek',
     'hardware/mediatek/libmtkperf_client',
 ]
-
-# wlan_assistant is provided by the hardware/mediatek source module (binary +
-# /vendor/etc/init/wlan_assistant.rc). The stock prebuilt must never be
-# extracted/shipped: it shadows the source module by name and leaves an
-# orphaned rc install rule that conflicts with the device tree.
-#
-# The vendor/etc audio policy files and AOSP hardware feature XMLs below are
-# installed from AOSP/device-tree sources instead of the stock blobs
-# (device.mk: configs/audio/ + frameworks/av + frameworks/native), so the
-# stock copies must not be extracted either - otherwise the same destination
-# file is installed twice from two sources.
-NX1_SKIPPED_FILES = {
-    'vendor/bin/wlan_assistant',
-    # audio policy files (device.mk configs/audio/ + frameworks/av copies)
-    'vendor/etc/a2dp_in_audio_policy_configuration.xml',
-    'vendor/etc/audio_device.xml',
-    'vendor/etc/audio_effects_config.xml',
-    'vendor/etc/audio_policy_configuration.xml',
-    'vendor/etc/audio_policy_configuration_bluetooth_legacy_hal.xml',
-    'vendor/etc/audio_policy_volumes.xml',
-    'vendor/etc/default_volume_tables.xml',
-    'vendor/etc/bluetooth_audio_policy_configuration.xml',
-    'vendor/etc/bluetooth_offload_audio_policy_configuration.xml',
-    'vendor/etc/usb_audio_accessory_only_policy_configuration.xml',
-    'vendor/etc/r_submix_audio_policy_configuration.xml',
-    # AOSP feature XMLs (frameworks/native/data/etc copies)
-    'vendor/etc/permissions/android.hardware.audio.low_latency.xml',
-    'vendor/etc/permissions/android.hardware.consumerir.xml',
-    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.distinct.xml',
-    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml',
-    'vendor/etc/permissions/android.hardware.touchscreen.multitouch.xml',
-    'vendor/etc/permissions/android.hardware.usb.accessory.xml',
-    'vendor/etc/permissions/android.hardware.usb.host.xml',
-    'vendor/etc/permissions/android.software.midi.xml',
-}
-
-
-def _filter_skipped_files(file_list):
-    """Drop NX1_SKIPPED_FILES from every FileList container."""
-    for attr in (
-        'files',
-        'pinned_files',
-        'package_symlinks',
-        'filegroup_files',
-        'copy_files',
-        'all_files',
-        'package_files',
-        'boot_jars',
-        'dummy_shared_libs',
-    ):
-        old = getattr(file_list, attr)
-        new = type(old)()
-        for f in old:
-            if f.dst not in NX1_SKIPPED_FILES:
-                new.add(f)
-        setattr(file_list, attr, new)
-
-
-class NX1ProprietaryFile(ProprietaryFile):
-    """Proprietary-files parser that never extracts the skipped blobs."""
-
-    def parse(self):
-        super().parse()
-        _filter_skipped_files(self.file_list)
-
-    def write_to_file(self):
-        # Keep the skipped entries out of the regenerated list as well.
-        try:
-            lines = self.file_list._FileList__lines_or_files
-            self.file_list._FileList__lines_or_files = [
-                line for line in lines
-                if getattr(line, 'dst', None) not in NX1_SKIPPED_FILES
-            ]
-        except Exception:
-            pass
-        super().write_to_file()
 
 
 def lib_fixup_drop_aidl_ndk(lib: str, partition: str, *args, **kwargs):
@@ -119,29 +39,94 @@ def lib_fixup_formatter(lib: str, partition: str, *args, **kwargs):
     return 'libformatter_mtk' if lib == 'libformatter' else lib
 
 
+# Every android.*-ndk library NEEDED by the stock blobs (extracted with
+# `readelf -d <blob> | grep 'Shared library: \[android\..*-ndk\.so\]'` over
+# vendor/bluefox/NX1/proprietary). Kept as an explicit list - the generated
+# module dependency of those blobs would otherwise pull in platform AIDL
+# interfaces with conflicting versions (e.g. camera.common V1 + V2).
+NX1_AIDL_NDK_DEPS = {
+    'android.frameworks.sensorservice-V1-ndk',
+    'android.hardware.audio.common-V3-ndk',
+    'android.hardware.audio.core-V2-ndk',
+    'android.hardware.audio.core.sounddose-V2-ndk',
+    'android.hardware.audio.effect-V2-ndk',
+    'android.hardware.bluetooth-V1-ndk',
+    'android.hardware.bluetooth.audio-V4-ndk',
+    'android.hardware.camera.common-V2-ndk',
+    'android.hardware.camera.device-V3-ndk',
+    'android.hardware.camera.provider-V3-ndk',
+    'android.hardware.common-V2-ndk',
+    'android.hardware.common.fmq-V1-ndk',
+    'android.hardware.gatekeeper-V1-ndk',
+    'android.hardware.gnss-V4-ndk',
+    'android.hardware.graphics.allocator-V2-ndk',
+    'android.hardware.graphics.common-V4-ndk',
+    'android.hardware.graphics.common-V5-ndk',
+    'android.hardware.graphics.common-V7-ndk',
+    'android.hardware.graphics.composer3-V3-ndk',
+    'android.hardware.light-V2-ndk',
+    'android.hardware.media.bufferpool2-V2-ndk',
+    'android.hardware.media.c2-V1-ndk',
+    'android.hardware.power-V4-ndk',
+    'android.hardware.power-V5-ndk',
+    'android.hardware.radio-V3-ndk',
+    'android.hardware.radio.config-V3-ndk',
+    'android.hardware.radio.data-V3-ndk',
+    'android.hardware.radio.ims-V2-ndk',
+    'android.hardware.radio.messaging-V3-ndk',
+    'android.hardware.radio.modem-V3-ndk',
+    'android.hardware.radio.network-V3-ndk',
+    'android.hardware.radio.sap-V1-ndk',
+    'android.hardware.radio.sim-V3-ndk',
+    'android.hardware.radio.voice-V3-ndk',
+    'android.hardware.security.keymint-V3-ndk',
+    'android.hardware.security.rkp-V3-ndk',
+    'android.hardware.security.secureclock-V1-ndk',
+    'android.hardware.security.sharedsecret-V1-ndk',
+    'android.hardware.sensors-V2-ndk',
+    'android.hardware.sensors-V3-ndk',
+    'android.hardware.soundtrigger3-V2-ndk',
+    'android.media.audio.common.types-V3-ndk',
+}
+
 lib_fixups: lib_fixups_user_type = {
     'libformatter': lib_fixup_formatter,
+    **{lib: lib_fixup_drop_aidl_ndk for lib in NX1_AIDL_NDK_DEPS},
     **lib_fixups,
 }
 
-_proprietary_root = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    '..', '..', '..', 'vendor', 'bluefox', 'NX1', 'proprietary',
-)
-_fixup_roots = [_proprietary_root]
-for _arg in sys.argv[1:]:
-    if os.path.isdir(_arg):
-        _fixup_roots.append(_arg)
-for _fixup_root in _fixup_roots:
-    for _dirpath, _dirnames, _filenames in os.walk(_fixup_root):
-        for _filename in _filenames:
-            if _filename.startswith('android.') and _filename.endswith('-ndk.so'):
-                lib_fixups[_filename[:-3]] = lib_fixup_drop_aidl_ndk
-
-
+# All patching of stock blobs goes through the standard blob_fixup helpers
+# (add_needed / replace_needed / regex_replace / binary_regex_replace /
+# sig_replace / add_line_if_missing / apktool_patch). Extra shared libraries
+# (audio/vtservice/aee/mnld shims) are injected through init rc files via
+# `setenv LD_PRELOAD` (see the *.rc entries below) instead of patching the
+# ELF DT_NEEDED, which would require patchelf (relocates the program header
+# table and breaks AT_PHDR on these MTK binaries).
 blob_fixups: blob_fixups_user_type = {
     'system_ext/priv-app/ImsService/ImsService.apk': blob_fixup()
         .apktool_patch('blob-patches/ImsService/0001-ImsService-Export-receivers-that-aren-t-exclusively-.patch'),
+    'system_ext/etc/init/init.vtservice.rc': blob_fixup()
+        .regex_replace(
+            '    ioprio rt 4\n',
+            '    ioprio rt 4\n'
+            '    setenv LD_PRELOAD /system_ext/lib64/libsink_mtk_audio_shim.so\n',
+        ),
+    # aee_aedv is a 32-bit binary, aee_aedv64 a 64-bit one, so the preload
+    # paths point into /vendor/lib and /vendor/lib64 respectively.
+    'vendor/etc/init/aee_aedv.rc': blob_fixup()
+        .regex_replace(
+            'service aee_aedv /vendor/bin/aee_aedv\n',
+            'service aee_aedv /vendor/bin/aee_aedv\n'
+            '    setenv LD_PRELOAD /vendor/lib/libaee_crypto_shim.so\n',
+        ),
+    'vendor/etc/init/aee_aedv64.rc': blob_fixup()
+        .regex_replace(
+            'service aee_aedv64 /vendor/bin/aee_aedv64\n',
+            'service aee_aedv64 /vendor/bin/aee_aedv64\n'
+            '    setenv LD_PRELOAD /vendor/lib64/libaee_crypto_shim.so\n',
+        ),
+    'system_ext/lib64/libsink-mtk.so': blob_fixup()
+        .add_needed('libsink_mtk_audio_shim.so'),
     'system_ext/lib64/libimsma.so': blob_fixup()
         .replace_needed('libsink.so', 'libsink-mtk.so'),
     (
@@ -209,65 +194,6 @@ blob_fixups: blob_fixups_user_type = {
 }  # fmt: skip
 
 
-def postprocess_nx1(ctx):
-    """Re-apply the custom ELF/rc patches after stock files are extracted."""
-    import os as _os
-    import sys as _sys
-
-    _sys.path.insert(
-        0,
-        _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'patches'),
-    )
-    import elf_patch
-
-    root = _proprietary_root
-
-    # Belt and braces: never keep the stock wlan_assistant prebuilt around.
-    for rel in NX1_SKIPPED_FILES:
-        skipped = _os.path.join(root, rel)
-        if _os.path.exists(skipped):
-            _os.remove(skipped)
-            print(f'[NX1] removed skipped blob {rel}')
-
-    elf_patches = [
-        ('vendor/bin/aee_aedv', 'libaee_crypto_shim.so'),
-        ('vendor/bin/aee_aedv64', 'libaee_crypto_shim.so'),
-        ('vendor/bin/mnld', 'libmnl_mtk.so'),
-        ('system_ext/lib64/libsink-mtk.so', 'libsink_mtk_audio_shim.so'),
-    ]
-    for rel, needed in elf_patches:
-        target = _os.path.join(root, rel)
-        if not _os.path.exists(target):
-            continue
-        try:
-            elf_patch.add_needed(target, needed)
-        except Exception as exc:  # keep extraction going; report loudly
-            print(f'[NX1] ERROR patching {rel}: {exc}', file=_sys.stderr)
-
-    # libmnl_mtk is the stock MTK GPS ML library under a distinct name; if a
-    # re-extract happened to restore libmnl.so, refresh the renamed copy too.
-    libmnl = _os.path.join(root, 'vendor/lib64/libmnl.so')
-    libmnl_mtk = _os.path.join(root, 'vendor/lib64/libmnl_mtk.so')
-    if _os.path.exists(libmnl) and not _os.path.exists(libmnl_mtk):
-        import shutil
-        shutil.copy2(libmnl, libmnl_mtk)
-
-    rc_rel = 'system_ext/etc/init/init.vtservice.rc'
-    rc = _os.path.join(root, rc_rel)
-    preload = '    setenv LD_PRELOAD /system_ext/lib64/libsink_mtk_audio_shim.so'
-    if _os.path.exists(rc):
-        with open(rc, 'r', encoding='utf-8') as f:
-            content = f.read()
-        if preload not in content:
-            content = content.replace(
-                '    ioprio rt 4\n',
-                '    ioprio rt 4\n' + preload + '\n',
-                1,
-            )
-            with open(rc, 'w', encoding='utf-8') as f:
-                f.write(content)
-
-
 module = ExtractUtilsModule(
     'NX1',
     'bluefox',
@@ -275,11 +201,11 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )
-# Use the skipping parser for the main proprietary-files.txt list.
-module.proprietary_files = [
-    NX1ProprietaryFile(module.proprietary_file_path('proprietary-files.txt')),
-]
-module.add_postprocess_fn(postprocess_nx1)
+# proprietary-files.txt is maintained by hand: extraction only pulls what is
+# listed there, and files provided by other sources (AOSP audio configs,
+# wlan_assistant built from hardware/mediatek, ...) are simply never listed.
+# Do not use --kang or a Generated proprietary file, which would re-add every
+# stock file and resurrect those duplicates.
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)

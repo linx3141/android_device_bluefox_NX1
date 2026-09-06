@@ -43,12 +43,17 @@ on boot
 # Connectivity related services (Begin)
 #
 # GPS
+# mnld is preloaded with the renamed MTK libmnl (libmnl_mtk.so) instead of
+# patching its DT_NEEDED: the stock libmnl.so is the MTK GPS ML library and
+# would collide with the platform netlink libmnl (see
+# vendor/bluefox/NX1/proprietary/Android.bp, libmnl_mtk module).
 service mnld /vendor/bin/mnld
     class main
     user gps
     capabilities WAKE_ALARM
     group gps inet misc sdcard_rw sdcard_r media_rw system radio wakelock
     socket mnld stream 660 gps system
+    setenv LD_PRELOAD /vendor/lib64/libmnl_mtk.so
 
 service gnss_daemon /vendor/bin/gnss_daemon
     class main
