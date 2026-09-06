@@ -583,8 +583,8 @@ on post-fs-data
     chmod 0666 /dev/exm0
 
 
-	#Thermal
-	mkdir /data/vendor/.tp/ 0775 system system
+    #Thermal
+    mkdir /data/vendor/.tp/ 0775 system system
     # power manager
     write /sys/power/pm_async 0
 
@@ -608,9 +608,7 @@ on boot
     write /proc/sys/vm/dirty_writeback_centisecs 300
     chmod 0660 /sys/power/autosleep
 
-	#add by lhs start 79359
-	chmod 0666 /sys/bus/platform/drivers/lcd_id_gpio/aging_test
-	#add by lhs end
+    chmod 0666 /sys/bus/platform/drivers/lcd_id_gpio/aging_test
 
     chmod 0664 /sys/class/leds/lcd-backlight/brightness
     chown system system /sys/class/leds/lcd-backlight/brightness
@@ -859,8 +857,8 @@ on property:sys.boot_completed=1
     restart android-hardware-media-c2-hal
 
 #service dpfd /vendor/bin/dpfd
-#	user root
-#	group system media
+#    user root
+#    group system media
 
 #
 #  External Modme control related services
@@ -888,9 +886,9 @@ on property:sys.boot_completed=1
 #    oneshot
 
 #service BGW /vendor/xbin/BGW
-#	user system
-#	group gps system radio
-#	class main
+#    user system
+#    group gps system radio
+#    class main
 
 # Battery info
 on property:persist.vendor.mediatek.fg.disable=1

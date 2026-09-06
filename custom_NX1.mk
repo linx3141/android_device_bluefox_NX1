@@ -18,7 +18,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Inherit the device makefile.
 $(call inherit-product, device/bluefox/NX1/device.mk)
 
-# Inherit the lineage full phone configuration.
+# Inherit the PixelOS full phone configuration (vendor/custom).
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
 # userdebug: keep ro.debuggable=1 (recovery adb/fastbootd USB) while ADB

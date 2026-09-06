@@ -210,6 +210,12 @@ BOARD_AVB_SYSTEM_DLKM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 
 # VINTF
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
+# Device-type compatibility matrix. Kept on the legacy DEVICE_MATRIX_FILE
+# variable on purpose: it feeds the assembled "device compatibility matrix"
+# (vintf_data), while DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE below is
+# consumed as framework-type matrices (soong/fsgen). LineageOS device trees
+# that use the new variable for their own file ship a type="framework"
+# matrix instead - ours is a type="device" matrix, so it must stay here.
 DEVICE_MATRIX_FILE := $(DEVICE_PATH)/compatibility_matrix.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/mediatek/vintf/mediatek_framework_compatibility_matrix_aidl.xml \

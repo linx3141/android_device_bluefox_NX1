@@ -35,6 +35,11 @@ ro.vendor.aee.convert64=0
 ro.vendor.have_aeev_feature=1
 ro.vendor.mediatek.platform=MT6768
 ro.vendor.mtk_f2fs_enable=1
+# From the stock /vendor/ro.prop (which is installed nowhere else and read
+# by nothing in this tree, so the properties are merged here instead).
+ro.vendor.mediatek.rsc_name=default
+ro.vendor.sys.current_rsc_path=/system/etc/rsc/default
+ro.vendor.vnd.current_rsc_path=/vendor/etc/rsc/default
 # TrustKernel
 ro.vendor.mtk_trustkernel_tee_support=1
 ro.vendor.trustkernel.attest_ids=1

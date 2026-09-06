@@ -122,7 +122,7 @@ PRODUCT_PACKAGES += \
     TelephonyImsOverlay
 
 PRODUCT_COPY_FILES += \
-    vendor/bluefox/NX1/proprietary/system_ext/framework/OPCommonTelephony.jar:$(TARGET_COPY_OUT_SYSTEM_EXT)/framework/OPCommonTelephony.jar
+    vendor/bluefox/NX1/prebuilts/framework/OPCommonTelephony.jar:$(TARGET_COPY_OUT_SYSTEM_EXT)/framework/OPCommonTelephony.jar
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/,$(TARGET_COPY_OUT_VENDOR)/etc)
@@ -190,8 +190,7 @@ PRODUCT_BUILD_SUPER_PARTITION := false
 PRODUCT_PACKAGES += \
     fastbootd
 
-# Fingerprint
-# Not present on NX1.
+# Fingerprint: not present on NX1.
 
 # GNSS
 PRODUCT_PACKAGES += \
@@ -314,11 +313,13 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/permissions/privapp-permissions-com.mediatek.ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.ims.xml \
     $(LOCAL_PATH)/configs/permissions/privapp-permissions-com.mediatek.telephony.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.telephony.xml
 
-# Ramdisk
+# Ramdisk / vendor init files: installed to /vendor/etc/init/hw (imported
+# via ro.vendor.rc) and the first-stage ramdisk fstab. init.mt6768.usb.rc is
+# provided by hardware/mediatek (target_board_platform prebuilt template),
+# not from a file in this tree.
 PRODUCT_PACKAGES += \
     fstab.enableswap \
     fstab.mt6768 \
-    fstab.mt6768.vendor_ramdisk \
     init.cgroup.rc \
     init.connectivity.common.rc \
     init.connectivity.rc \
@@ -424,6 +425,7 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     hostapd \
     libwifi-hal-wrapper \
+    wlan_assistant \
     wpa_supplicant
 
 PRODUCT_PACKAGES += \
