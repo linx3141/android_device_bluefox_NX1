@@ -12,4 +12,11 @@
     <!-- Do not reserve space for the privacy dot when it is not shown; the dot
          occupies its own slot in the status bar when it actually appears. -->
     <dimen name="ongoing_appops_dot_min_padding">0dp</dimen>
+
+    <!-- Lockscreen device-entry icon: shrink the fixed (px) padding from the
+         AOSP 48px default so the glyph is not squeezed on the 240 dpi
+         display (lock icon area is 108px, drawable becomes 108-2*18=72px).
+         Replaces the former 0004-SystemUI-lock-icon-size.patch, which grew
+         the hardcoded icon radius in SystemUI source instead. -->
+    <dimen name="lock_icon_padding">18px</dimen>
 </resources>

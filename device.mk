@@ -10,22 +10,13 @@
 # - 0001 Aperture: default video stabilization to off. The IMX230 + MTK EIS
 #   combo produces corrupted (split/flashing) frames when stabilization is
 #   enabled; users can still enable it manually.
-# - 0004 SystemUI: enlarge the lockscreen lock icon (36dp -> 48dp radius).
-#   The size is hardcoded in SystemUI, hence the source patch.
 $(shell \
   for spec in \
     "packages/apps/Aperture:0001-Aperture-video-stabilization-default-off.patch" \
-    "frameworks/base:0004-SystemUI-lock-icon-size.patch" \
   ; do \
     repo=$${spec%%:*}; f=$${spec##*:}; \
     (cd $$repo && git apply --check $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null) || true; \
   done)
-
-# MTK sepolicy: the duplicate /class/typec genfscon conflicts with the
-# Android 16 platform rule and breaks precompiled_sepolicy. This is a plain
-# unified diff (device/mediatek is not a git worktree), so it needs patch(1).
-$(shell cd device/mediatek && patch -p1 --forward --batch --silent < $(CURDIR)/device/bluefox/NX1/patches/0002-sepolicy-genfscon-typec.patch 2>/dev/null || true)
-$(shell rm -f device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts.rej)
 
 # Display. Must be set here (product stage), NOT only in BoardConfig.mk:
 # vendor/custom/config/common.mk reads TARGET_SCREEN_WIDTH during lunch to
