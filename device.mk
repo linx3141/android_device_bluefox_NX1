@@ -317,9 +317,16 @@ PRODUCT_COPY_FILES += \
 # via ro.vendor.rc) and the first-stage ramdisk fstab. init.mt6768.usb.rc is
 # provided by hardware/mediatek (target_board_platform prebuilt template),
 # not from a file in this tree.
+#
+# fstab.mt6768.vendor_ramdisk is NOT a dead entry: referencing the
+# vendor_ramdisk variant of the fstab.mt6768 prebuilt_etc is what installs
+# the fstab into the vendor ramdisk (first_stage_ramdisk/system/etc), which
+# first-stage init needs to mount the dynamic partitions. Dropping it makes
+# every build unbootable (init panics early with no fstab to mount).
 PRODUCT_PACKAGES += \
     fstab.enableswap \
     fstab.mt6768 \
+    fstab.mt6768.vendor_ramdisk \
     init.cgroup.rc \
     init.connectivity.common.rc \
     init.connectivity.rc \
