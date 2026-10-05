@@ -4,4 +4,4 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/custom_NX1.mk
+    $(LOCAL_DIR)/uwu_NX1.mk

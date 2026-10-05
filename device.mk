@@ -18,6 +18,11 @@ $(shell \
     (cd $$repo && git apply --check $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null && git apply $(CURDIR)/device/bluefox/NX1/patches/$$f 2>/dev/null) || true; \
   done)
 
+# uwuAOSP
+UWU_DEVICE_TYPE := phone
+UWU_SUPPORTS_TELEPHONY := true
+UWU_MAINTAINER := Linx3141
+
 # Display. Must be set here (product stage), NOT only in BoardConfig.mk:
 # vendor/custom/config/common.mk reads TARGET_SCREEN_WIDTH during lunch to
 # pick the bootanimation resolution, before BoardConfig.mk is evaluated.
@@ -49,8 +54,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_ven
 PRODUCT_PACKAGES += \
     update_engine \
     update_engine_sideload \
-    update_verifier \
-    Updater
+    update_verifier
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
@@ -266,12 +270,19 @@ $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 
 # MTK telephony/IMS framework jars required on the boot classpath (prebuilts
 # from the reference LineageOS 23.2 build).
+#
+# mediatek-common / mediatek-telecom-common / mediatek-telephony-common are NOT
+# listed here: hardware/mediatek/frameworks/mediatek-frameworks.mk (inherited
+# above) already declares them, with the system_ext: prefix. Adding them a
+# second time without the prefix makes Soong emit two identical install rules
+# for the same boot artifact (e.g. .../system/framework/arm64/
+# boot-mediatek-telecom-common.art), and Kati runs with
+# -werror_overriding_commands, so the build dies with "overriding commands for
+# target". Only the jars that no other makefile provides are added here.
 PRODUCT_BOOT_JARS += \
     mediatek-ims-base \
     mediatek-ims-common \
-    mediatek-telecom-common \
-    mediatek-telephony-base \
-    mediatek-telephony-common
+    mediatek-telephony-base
 
 # The prebuilt MTK telephony/IMS jars were built against the Android 15/16
 # framework. Android 17 (PixelOS) changed several telephony/UICC internals
@@ -283,12 +294,13 @@ PRODUCT_DEX_PREOPT_BOOT_FLAGS += --no-abort-on-hard-verifier-error
 # dex_import modules do not get their jar installed by the bootclasspath
 # handling alone; explicitly install them so the jars land in
 # /system/framework (the runtime needs them to resolve the MTK IMS classes).
+# Same rule as above applies: telecom-common / telephony-common come from
+# mediatek-frameworks.mk already, so listing them again here would duplicate
+# the install rules.
 PRODUCT_PACKAGES += \
     mediatek-ims-base \
     mediatek-ims-common \
-    mediatek-telecom-common \
-    mediatek-telephony-base \
-    mediatek-telephony-common
+    mediatek-telephony-base
 
 PRODUCT_PACKAGES += \
     mdota_symlink
@@ -445,6 +457,22 @@ PRODUCT_PACKAGES += \
     teed \
     tee_check_keybox \
     android.hardware.bluetooth.audio@2.0-impl
+
+# Lindroid: run a Wayland session (kwin_wayland / KDE Plasma) with Mali
+# acceleration inside a container at the panel's native 540x1168. The three
+# userspace repositories (vendor/lindroid, external/libhybris, external/lxc)
+# are YAAP forks and are pulled as a set, see
+# .repo/local_manifests/lindroid.xml and lindroid-patches/PORTING.md.
+$(call inherit-product, vendor/lindroid/lindroid.mk)
+
+# Lindroid needs CONFIG_SYSVIPC=y in the kernel. Our kernel is a stock prebuilt
+# whose config diverges from the mandatory kernel config, so the VINTF kernel
+# requirement check would fail the build (PORTING.md section 2).
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+# Keep init from walking the container rootfs on every boot. Works together
+# with libselinux/0001-restorecon-exclude-large-trees.patch.
+PRODUCT_SYSTEM_PROPERTIES += ro.restorecon.exclude=/data/lindroid
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/bluefox/NX1/NX1-vendor.mk)
